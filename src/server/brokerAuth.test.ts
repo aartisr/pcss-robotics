@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { authHandler, authState, getAuthConfig } from '../../server/auth.js';
+import { authHandler, authState, getAuthConfig, registeredCallbackUrl } from '../../server/auth.js';
 
 const secret = Buffer.alloc(32, 9);
 const settings = {
@@ -33,6 +33,12 @@ test('unavailable sign-in identifies an invalid server configuration without exp
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('location'), 'http://localhost:3010/?auth=unavailable&reason=config');
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
+});
+
+test('token exchange uses the registered callback even if hosting adds a trailing slash', () => {
+  const registered = 'https://pcssii.robotics.pcssclubs.org/api/auth/callback';
+  const incoming = new URL(`${registered}/?code=sample-code&state=sample-state`);
+  assert.equal(registeredCallbackUrl(incoming, registered).href, `${registered}?code=sample-code&state=sample-state`);
 });
 
 test('broker member and editor sessions require verified school email without an hd claim', () => {

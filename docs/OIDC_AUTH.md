@@ -150,6 +150,7 @@ After the diagnostic build is deployed, the `reason` query parameter distinguish
 | Sign-in redirects to `/?auth=unavailable` | Broker reachability, discovery, client registration, callback match, and server logs |
 | Broker `invalid_client_or_redirect_uri` | Client ID and exact callback scheme, host, port, and path |
 | Token exchange `invalid_client` | Matching client secret and `client_secret_post` |
+| Token exchange `invalid_grant` on Vercel | The broker must register `/api/auth/callback` exactly. Vercel may deliver `/api/auth/callback/` with `trailingSlash: true`; Robotics sends the registered callback URL during token exchange. Deploy the current version. |
 | Everyone is denied Team | Verified email and `OIDC_REQUIRED_EMAIL_DOMAIN`; broker tokens have no `hd` |
 | Member cannot edit | Add an approved verified email or broker subject to this site's editor allowlist |
 | Account switch fails | Broker expects `prompt=login` |
