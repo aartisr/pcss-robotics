@@ -1,6 +1,6 @@
 # Page editor
 
-Open `/admin/` and sign in through PCSS Clubs Auth with an approved editor account. Choose one of the eight pages, add or reorder blocks, edit their fields, and press **Publish**. The public page uses the same Puck configuration and JSON data as the preview.
+Open `/admin/` and sign in through PCSS Clubs Auth with an approved editor account. Choose one of the eight pages, add or reorder blocks, edit their fields, and press **Publish**. Use **Exit editor** in the header to return to the page you were editing in the same tab. If you have unpublished changes, the browser asks before leaving. The public page uses the same Puck configuration and JSON data as the preview.
 
 Templates live in [`templates/`](../templates/), one JSON file per route. The editor offers blocks for hero sections, headings, text, images, card grids, callouts, two-column layouts, and the site's interactive features. The team page has a dedicated **Team roster** block: select it, expand a member by name in the right panel, edit their fields, and publish. The robots page consists of a page heading, separate **Engineering question** blocks, and an inset note; all of their text and steps are editable. The simulator, arcade, and sponsor tools remain feature blocks so their behavior stays intact; their internal UI is still maintained in React.
 

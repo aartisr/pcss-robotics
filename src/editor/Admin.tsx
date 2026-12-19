@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Puck, type Data } from '@puckeditor/core';
+import { ArrowLeft } from 'lucide-react';
 import '@puckeditor/core/puck.css';
 import { createPageConfig } from './config';
 import { defaultPage, loadPage } from './pageData';
@@ -124,7 +125,7 @@ export default function Admin() {
       </div>
       <label className="sr-only sm:not-sr-only sm:text-sm" htmlFor="page-choice">Page</label>
       <select id="page-choice" value={page} onChange={event => { const next = event.target.value as NavSection; if (!dirty || window.confirm('Leave this page? Unpublished changes will be lost.')) setPage(next); }} className="col-span-2 min-h-11 min-w-0 w-full rounded-lg border border-slate-500 bg-slate-900 px-3 text-white sm:w-auto">{PAGE_IDS.map(id => <option key={id} value={id}>{labels[id]}</option>)}</select>
-      <a href={pageHref(page)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded-lg border border-slate-500 px-3 text-center text-sm hover:bg-slate-800">View page ↗</a>
+      <a href={pageHref(page)} className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-500 px-3 text-center text-sm font-semibold hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"><ArrowLeft className="size-4" aria-hidden="true" />Exit editor</a>
       <button type="button" disabled={signingOut} onClick={() => { void signOut(); }} className="min-h-11 rounded-lg border border-slate-500 px-3 text-sm hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60">{signingOut ? 'Signing out…' : 'Sign out of Robotics'}</button>
     </header>
     {missingPublishConfig.length > 0 && <p role="alert" className="shrink-0 border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Publishing is unavailable: set {missingPublishConfig.join(' and ')} in Vercel Project Settings → Environment Variables, then redeploy. Your edits will not be saved until this is configured.</p>}
