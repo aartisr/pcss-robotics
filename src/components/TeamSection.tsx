@@ -8,7 +8,6 @@ import {
 } from '../data/teamRosterData';
 import { downloadRosterCsv } from '../lib/rosterCsv';
 import { 
-  Users, 
   UserPlus, 
   Search, 
   Award, 
@@ -517,35 +516,18 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   const pinkCount = members.filter(m => m.tshirtColor && m.tshirtColor.toLowerCase().includes('pink')).length;
 
   return (
-    <section className="py-10 sm:py-16 space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header & Mission Banner */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-white/10">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 font-mono">
-            <Users className="w-3.5 h-3.5 text-cyan-400" />
-            <span>PCSS II Robotics</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Our team
-          </h2>
-          <p className="text-sm text-slate-400 max-w-3xl leading-relaxed">
-            Meet the students and mentors who make PCSS II Robotics a team.
-          </p>
-        </div>
-
-      </div>
-
+    <section className="py-7 sm:py-10 space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <nav aria-label="Team sections" className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
         <button type="button" onClick={() => { setActiveTab('roster'); planningMenuRef.current?.removeAttribute('open'); }} aria-pressed={activeTab === 'roster'} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${activeTab === 'roster' ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>Students ({members.length})</button>
         <button type="button" onClick={() => { setActiveTab('mentors'); planningMenuRef.current?.removeAttribute('open'); }} aria-pressed={activeTab === 'mentors'} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${activeTab === 'mentors' ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>Mentors ({mentors.length})</button>
-        <details ref={planningMenuRef} className="relative group">
+        {!roster && <details ref={planningMenuRef} className="relative group">
           <summary className="cursor-pointer list-none rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">Planning tools</summary>
           <div className="absolute left-0 top-full z-20 mt-2 w-60 rounded-xl border border-white/10 bg-slate-900 p-2 shadow-xl">
             {([['competitions', 'Competitions'], ['proposals', 'Ideas & proposals']] as const).map(([tab, label]) => <button key={tab} type="button" onClick={() => { setActiveTab(tab); planningMenuRef.current?.removeAttribute('open'); }} className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${activeTab === tab ? 'bg-sky-600 text-white' : 'text-slate-200 hover:bg-slate-800'}`}>{label}</button>)}
           </div>
-        </details>
+        </details>}
       </nav>
-      <p className="text-xs leading-relaxed text-slate-400">{roster ? 'Planning tool changes stay in this browser.' : 'Changes you make here stay in this browser; they are not shared with the school or other visitors.'}</p>
+      {!roster && <p className="text-xs leading-relaxed text-slate-400">Changes you make here stay in this browser; they are not shared with the school or other visitors.</p>}
 
       {/* TAB 0: MENTORS & TEACHERS */}
       {activeTab === 'mentors' && (
@@ -560,13 +542,13 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
               </p>
             </div>
 
-            <button
+            {!roster && <button
               onClick={handleOpenAddMentor}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-950/40 transition shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Add mentor</span>
-            </button>
+            </button>}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -582,7 +564,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
                   {mentor.bio && <p>{mentor.bio}</p>}
                   {mentor.expertiseTags.length > 0 && <p><strong className="text-white">Focus:</strong> {mentor.expertiseTags.join(', ')}</p>}
                   {mentor.email && <a href={`mailto:${mentor.email}`} className="block text-sky-300 underline underline-offset-4">Email {mentor.name}</a>}
-                  <div className="flex gap-3 pt-2"><button type="button" onClick={() => handleOpenEditMentor(mentor)} className="text-sky-300 underline underline-offset-4">Edit</button><button type="button" onClick={() => handleDeleteMentor(mentor.id, mentor.name)} className="text-rose-300 underline underline-offset-4">Remove</button></div>
+                  {!roster && <div className="flex gap-3 pt-2"><button type="button" onClick={() => handleOpenEditMentor(mentor)} className="text-sky-300 underline underline-offset-4">Edit</button><button type="button" onClick={() => handleDeleteMentor(mentor.id, mentor.name)} className="text-rose-300 underline underline-offset-4">Remove</button></div>}
                 </div>
               </details>
             </article>)}
@@ -597,19 +579,16 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
             <div><h2 className="text-2xl font-bold text-white">Students</h2><p className="mt-1 text-sm text-slate-400">Browse the roster or search for a name.</p></div>
             <div className="flex flex-wrap gap-2">
               {!roster && <button type="button" onClick={() => { setEditingStudent(null); setStudentForm({ name: '', grade: 'Grade 9', division: 'Software & Autonomous', role: '', specialty: '', competition: '', tshirtSize: 'M', tshirtColor: 'Pink' }); setIsAddStudentOpen(true); }} className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-500">Add student</button>}
-              <button type="button" onClick={handleExportCsv} className="rounded-xl border border-white/20 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10">Export all {members.length} records</button>
+              {!roster && <button type="button" onClick={handleExportCsv} className="rounded-xl border border-white/20 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10">Export all {members.length} records</button>}
             </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-            <label className="block"><span className="sr-only">Search students</span><input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search students" className="min-h-11 w-full rounded-xl border border-white/10 bg-slate-900 px-4 text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none" /></label>
-            <label className="flex items-center gap-2 text-sm text-slate-300"><span>Grade</span><select value={selectedGrade} onChange={(event) => setSelectedGrade(event.target.value)} className="min-h-11 rounded-xl border border-white/10 bg-slate-900 px-3 text-sm text-white"><option value="All">All</option>{['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'].map(grade => <option key={grade} value={grade}>{grade}</option>)}</select></label>
-            <label className="flex items-center gap-2 text-sm text-slate-300"><span>Division</span><select value={selectedDivision} onChange={(event) => setSelectedDivision(event.target.value)} className="min-h-11 max-w-48 rounded-xl border border-white/10 bg-slate-900 px-3 text-sm text-white"><option value="All">All</option><option value="Software & Autonomous">Software & Autonomous</option><option value="Hardware & CAD">Hardware & CAD</option><option value="Electrical & Systems">Electrical & Systems</option><option value="Business & Outreach">Business & Outreach</option><option value="Mentorship">Mentorship</option></select></label>
-          </div>
-          <p className="text-sm text-slate-400" role="status">Showing {filteredMembers.length} of {members.length} students</p>
-          <details className="rounded-xl border border-white/10 bg-slate-900/60 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-200">Apparel planning {!roster && <span className="font-normal text-slate-400">(saved in this browser)</span>}</summary><div className="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-300 sm:grid-cols-3"><p>Pink gear requests: <strong className="text-white">{pinkCount}</strong></p><p>Size S: <strong className="text-white">{tshirtStats['S'] || 0}</strong></p><p>Size M: <strong className="text-white">{tshirtStats['M'] || 0}</strong></p><p>Size L: <strong className="text-white">{tshirtStats['L'] || 0}</strong></p><p>Pending sizes: <strong className="text-white">{members.filter(m => !m.tshirtSize && m.grade !== 'Faculty Advisor').length}</strong></p></div></details>
+          <label className="block max-w-md"><span className="sr-only">Search students</span><input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search students by name or focus" className="min-h-11 w-full rounded-xl border border-white/10 bg-slate-900 px-4 text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none" /></label>
+          <details className="rounded-xl border border-white/10 bg-slate-900/60 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-200">Filter by grade or division{(selectedGrade !== 'All' || selectedDivision !== 'All') && <span className="ml-2 text-sky-300">· Active</span>}</summary><div className="mt-4 flex flex-wrap gap-3"><label className="flex items-center gap-2 text-sm text-slate-300"><span>Grade</span><select value={selectedGrade} onChange={(event) => setSelectedGrade(event.target.value)} className="min-h-11 rounded-xl border border-white/10 bg-slate-900 px-3 text-sm text-white"><option value="All">All</option>{['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'].map(grade => <option key={grade} value={grade}>{grade}</option>)}</select></label><label className="flex items-center gap-2 text-sm text-slate-300"><span>Division</span><select value={selectedDivision} onChange={(event) => setSelectedDivision(event.target.value)} className="min-h-11 max-w-48 rounded-xl border border-white/10 bg-slate-900 px-3 text-sm text-white"><option value="All">All</option><option value="Software & Autonomous">Software & Autonomous</option><option value="Hardware & CAD">Hardware & CAD</option><option value="Electrical & Systems">Electrical & Systems</option><option value="Business & Outreach">Business & Outreach</option><option value="Mentorship">Mentorship</option></select></label></div></details>
+          {(searchQuery || selectedGrade !== 'All' || selectedDivision !== 'All') && <p className="text-sm text-slate-400" role="status">Showing {filteredMembers.length} of {members.length} students</p>}
+          {!roster && <details className="rounded-xl border border-white/10 bg-slate-900/60 p-4"><summary className="cursor-pointer text-sm font-medium text-slate-200">Apparel planning (saved in this browser)</summary><div className="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-300 sm:grid-cols-3"><p>Pink gear requests: <strong className="text-white">{pinkCount}</strong></p><p>Size S: <strong className="text-white">{tshirtStats['S'] || 0}</strong></p><p>Size M: <strong className="text-white">{tshirtStats['M'] || 0}</strong></p><p>Size L: <strong className="text-white">{tshirtStats['L'] || 0}</strong></p><p>Pending sizes: <strong className="text-white">{members.filter(m => !m.tshirtSize && m.grade !== 'Faculty Advisor').length}</strong></p></div></details>}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredMembers.length === 0 && <p className="col-span-full rounded-xl border border-white/10 bg-slate-900 p-6 text-sm text-slate-300">No students match those filters. Try another name, grade, or division.</p>}
+            {filteredMembers.length === 0 && <div className="col-span-full rounded-xl border border-white/10 bg-slate-900 p-6 text-sm text-slate-300"><p>No students match your search or filters.</p><button type="button" onClick={() => { setSearchQuery(''); setSelectedGrade('All'); setSelectedDivision('All'); }} className="mt-3 min-h-11 font-semibold text-sky-300 underline underline-offset-4 hover:text-white">Clear search and filters</button></div>}
             {filteredMembers.map(student => <article key={student.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
               <h3 className="text-lg font-semibold text-white">{student.name}</h3>
               <p className="mt-1 text-sm text-slate-300">{student.role}</p>
@@ -619,7 +598,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
                   {student.specialty && <p><strong className="text-white">Focus:</strong> {student.specialty}</p>}
                   {student.competition && <p><strong className="text-white">Activity:</strong> {student.competition}{student.competitionDeadline ? ` · ${student.competitionDeadline}` : ''}</p>}
                   <div className="flex flex-wrap gap-3">{student.profileUrl && <a href={student.profileUrl} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-4">Portfolio</a>}{student.specialtyUrl && <a href={student.specialtyUrl} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-4">More work</a>}</div>
-                  {(student.tshirtSize || student.tshirtColor || student.notes) && <details className="rounded-lg bg-slate-800/70 p-3"><summary className="cursor-pointer text-xs font-medium text-slate-300">Local planning notes</summary><div className="mt-2 space-y-1 text-xs text-slate-300">{student.tshirtSize && <p>Shirt size: {student.tshirtSize}</p>}{student.tshirtColor && <p>Shirt color: {student.tshirtColor}</p>}{student.notes && <p>Notes: {student.notes}</p>}</div></details>}
+                  {!roster && (student.tshirtSize || student.tshirtColor || student.notes) && <details className="rounded-lg bg-slate-800/70 p-3"><summary className="cursor-pointer text-xs font-medium text-slate-300">Local planning notes</summary><div className="mt-2 space-y-1 text-xs text-slate-300">{student.tshirtSize && <p>Shirt size: {student.tshirtSize}</p>}{student.tshirtColor && <p>Shirt color: {student.tshirtColor}</p>}{student.notes && <p>Notes: {student.notes}</p>}</div></details>}
                   {!roster && <div className="flex gap-3 pt-2"><button type="button" onClick={() => handleOpenEdit(student)} className="text-sky-300 underline underline-offset-4">Edit</button><button type="button" onClick={() => handleDeleteStudent(student.id, student.name)} className="text-rose-300 underline underline-offset-4">Remove</button></div>}
                 </div>
               </details>

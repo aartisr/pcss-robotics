@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, Compass, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, Compass, RotateCcw, SlidersHorizontal } from 'lucide-react';
 
 const SOURCE = 'https://docs.wpilib.org/en/latest/docs/software/kinematics-and-odometry/mecanum-drive-kinematics.html';
 const INITIAL = { forward: 0.6, sideways: 0, rotation: 0, radius: 0.05, halfLength: 0.18, halfWidth: 0.18 };
@@ -37,14 +37,7 @@ export function ResearchSection() {
   const maxSpeed = Math.max(1, ...wheelSpeeds.map(wheel => Math.abs(wheel.rpm)));
 
   return (
-    <section className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-      <header className="max-w-3xl space-y-5">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-sky-300"><BookOpen className="h-4 w-4" aria-hidden="true" /> Robotics learning lab</p>
-        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Try a motion. Compare the wheels.</h2>
-        <p className="text-lg leading-relaxed text-slate-300">Explore how a four wheel mecanum drive turns a desired robot motion into wheel speeds. Adjust one value at a time and watch the results change.</p>
-        <p className="rounded-2xl border border-sky-400/25 bg-sky-400/10 px-5 py-4 text-sm leading-relaxed text-sky-100">This is an educational calculation with example dimensions. It is not live robot data, a design specification, or a measured team result.</p>
-      </header>
-
+    <section className="mx-auto max-w-6xl space-y-7 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 sm:p-7">
           <div className="mb-7 flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-xl font-semibold text-white"><SlidersHorizontal className="h-5 w-5 text-sky-300" aria-hidden="true" /> Choose a motion</h2><button type="button" onClick={() => setSettings(INITIAL)} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-sky-200 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"><RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset</button></div>
@@ -67,14 +60,7 @@ export function ResearchSection() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {[
-          ['1. Choose a direction', 'Forward, sideways, and turn speed describe the robot’s intended motion.'],
-          ['2. Account for geometry', 'Wheel radius and wheel locations affect the speed needed at each wheel.'],
-          ['3. Test on hardware', 'Real motion also depends on traction, motor limits, calibration, and control code.']
-        ].map(([title, description]) => <article className="rounded-2xl border border-white/10 bg-slate-900/60 p-5" key={title}><h3 className="font-semibold text-white">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-300">{description}</p></article>)}
-      </div>
-      <p className="text-sm leading-relaxed text-slate-400">The model follows the coordinate convention described in <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-300 underline underline-offset-4 hover:text-sky-200">WPILib’s mecanum drive documentation <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></a>. Your robot’s motor signs and wheel orientation may differ.</p>
+      <p className="max-w-3xl text-sm leading-relaxed text-slate-400">Educational estimate with example dimensions, not live robot data. Real motion also depends on traction, motor limits, and calibration. The model follows <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-300 underline underline-offset-4 hover:text-sky-200">WPILib’s mecanum drive documentation <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></a>; wheel orientation and motor signs may differ.</p>
     </section>
   );
 }

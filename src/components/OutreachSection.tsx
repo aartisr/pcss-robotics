@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, CalendarDays, Check, Clock3, Code2, Download, Gamepad2, History, MapPin, Sparkles, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight, BookOpen, CalendarDays, Check, Clock3, Code2, Download, History, MapPin, Sparkles, Trophy, Users } from 'lucide-react';
 import { communityEvents, eventPhase, featuredEvent, formatEventDates, type CommunityEvent } from '../features/events/events';
 import { learningResources } from '../features/learning/resources';
 
@@ -136,13 +136,7 @@ export function OutreachSection() {
   const featured = featuredEvent();
   const pastEvents = communityEvents.filter(event => event.id !== featured.id && eventPhase(event) === 'past');
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-      <header className="max-w-3xl">
-        <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[.24em] text-lime-300"><Gamepad2 className="h-4 w-4" aria-hidden="true" />Jams & community events</p>
-        <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">Explore our events.</h2>
-        <p className="mt-4 text-base leading-relaxed text-slate-300">Find current event details when a jam is scheduled, and explore what students have built together before.</p>
-      </header>
-
+    <div className="mx-auto max-w-7xl space-y-14 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
       <FeaturedEvent event={featured} />
 
       <EventPreparation event={featured} />
