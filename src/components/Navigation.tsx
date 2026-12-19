@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavSection } from '../types';
 import { SchoolSeal } from './SchoolSeal';
+import { AccountMenu } from './AccountMenu';
 import {
   HeartHandshake,
   Users,
@@ -25,7 +26,11 @@ interface NavigationProps {
   onOpenStudentModal: () => void;
   onOpenCommandPalette: () => void;
   isAuthenticated: boolean;
+  user: { name?: string; email?: string } | null;
+  canEdit: boolean;
   onSignIn: () => void;
+  onSwitchAccount: () => void;
+  onSignOut: () => Promise<boolean>;
 }
 
 export const Navigation: React.FC<NavigationProps> = ({
@@ -34,7 +39,11 @@ export const Navigation: React.FC<NavigationProps> = ({
   onOpenStudentModal,
   onOpenCommandPalette,
   isAuthenticated,
+  user,
+  canEdit,
   onSignIn,
+  onSwitchAccount,
+  onSignOut,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -298,7 +307,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           {/* Column 3: Right Section (Utilities & Primary Action) */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
 
-            {!isAuthenticated && <button type="button" onClick={onSignIn} className="hidden md:inline-flex min-h-11 items-center rounded-xl border border-sky-400/40 px-3 text-xs font-bold text-sky-200 hover:bg-sky-950/60 whitespace-nowrap">Sign in<span className="hidden 2xl:inline"> for Team</span></button>}
+            {!isAuthenticated && <button type="button" onClick={onSignIn} aria-label="Sign in for Team" className="hidden md:inline-flex min-h-11 items-center gap-1 rounded-xl border border-sky-400/40 px-3 text-xs font-bold text-sky-200 hover:bg-sky-950/60 whitespace-nowrap"><span>Sign in</span><span className="hidden 2xl:inline">for Team</span></button>}
 
             {/* Quick Jump (⌘K) Search Trigger */}
             <button
@@ -317,12 +326,14 @@ export const Navigation: React.FC<NavigationProps> = ({
             {/* Support action */}
             <button
               onClick={() => onNavigate('sponsors')}
-              className="hidden xl:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white shadow-md shadow-sky-950/50 border border-sky-400/30 transition whitespace-nowrap shrink-0 min-h-[44px]"
+              className="hidden 2xl:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white shadow-md shadow-sky-950/50 border border-sky-400/30 transition whitespace-nowrap shrink-0 min-h-[44px]"
             >
               <HeartHandshake className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
               <span className="hidden sm:inline">Sponsorship</span>
               <span className="sm:hidden">Sponsor</span>
             </button>
+
+            {isAuthenticated && <div className="hidden md:block"><AccountMenu user={user} canEdit={canEdit} onSwitchAccount={onSwitchAccount} onSignOut={onSignOut} /></div>}
 
             {/* Mobile Drawer Hamburger (Visible up to lg breakpoint) */}
             <button
@@ -337,6 +348,8 @@ export const Navigation: React.FC<NavigationProps> = ({
             </button>
           </div>
         </div>
+
+        {isAuthenticated && <div className="px-3 pb-2 sm:px-6 md:hidden"><AccountMenu user={user} canEdit={canEdit} onSwitchAccount={onSwitchAccount} onSignOut={onSignOut} mobileFullWidth /></div>}
 
         {/* Mobile Navigation Drawer with ARIA dialog roles and accessibility */}
         {mobileMenuOpen && (
@@ -355,7 +368,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
               else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
             }}
-            className="xl:hidden absolute inset-x-0 top-full z-[70] h-[calc(100dvh-4rem)] space-y-4 overflow-y-auto overscroll-contain border-t border-[#1d3e70] bg-[#071326] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl no-scrollbar"
+            className={`xl:hidden absolute inset-x-0 top-full z-[70] ${isAuthenticated ? 'h-[calc(100dvh-7.25rem)] md:h-[calc(100dvh-4rem)]' : 'h-[calc(100dvh-4rem)]'} space-y-4 overflow-y-auto overscroll-contain border-t border-[#1d3e70] bg-[#071326] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl no-scrollbar`}
           >
             <a
               href={SCHOOL_CLUBS_URL}

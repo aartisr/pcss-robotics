@@ -92,7 +92,11 @@ export default function App() {
         onOpenStudentModal={() => setIsStudentModalOpen(true)}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         isAuthenticated={auth.authenticated}
+        user={auth.user}
+        canEdit={auth.canEdit}
         onSignIn={() => auth.signIn('/team/')}
+        onSwitchAccount={() => auth.useAnotherAccount()}
+        onSignOut={auth.signOut}
       />
 
       {/* Contextual Breadcrumb Bar for Zero-Disorientation Navigation */}
