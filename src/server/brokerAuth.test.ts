@@ -25,6 +25,16 @@ test('broker configuration permits only local HTTP and requires a school email p
   assert.throws(() => getAuthConfig({ ...settings, OIDC_CLIENT_AUTH_METHOD: 'basic' } as NodeJS.ProcessEnv));
 });
 
+test('unavailable sign-in identifies an invalid server configuration without exposing values', async () => {
+  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
+  Object.assign(process.env, { ...settings, OIDC_SESSION_SECRET: 'invalid' });
+  try {
+    const response = await authHandler(new Request('http://localhost:3010/api/auth/start'), 'start');
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get('location'), 'http://localhost:3010/?auth=unavailable&reason=config');
+  } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
+});
+
 test('broker member and editor sessions require verified school email without an hd claim', () => {
   const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
   Object.assign(process.env, settings);
