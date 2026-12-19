@@ -1,0 +1,155 @@
+# Central authentication for PCSS II Robotics
+
+This site uses `pcssclubs-auth` as its OpenID Connect (OIDC) issuer. The browser travels from Robotics to the broker, then to the school's identity provider when needed, and back to Robotics. The broker maintains the shared sign-in; Robotics maintains its own host-only session and decides who may see Team or publish pages. Other club sites need their own broker client and local authorization policy.
+
+## Localhost and production at a glance
+
+| | Localhost | Production example |
+| --- | --- | --- |
+| Broker issuer | `http://localhost:4000` | `https://auth.pcssclubs.org` |
+| Robotics origin | `http://localhost:3010` | `https://pcssii.robotics.pcssclubs.org` |
+| Broker client ID | `robotics-3010` memory fixture, or a dedicated `robotics-local` client | Dedicated `robotics-prod` client |
+| Robotics callback registered with broker | `http://localhost:3010/api/auth/callback` | `https://pcssii.robotics.pcssclubs.org/api/auth/callback` |
+| Robotics logout return registered with broker | `http://localhost:3010/` | `https://pcssii.robotics.pcssclubs.org/` |
+| Broker callback registered with school provider | `http://localhost:4000/callback` | `https://auth.pcssclubs.org/callback` |
+| Where Robotics settings live | Ignored `.env.local` | Hosting provider's server-side Production variables |
+
+The production host is the planned address from the broker deployment plan. Confirm that DNS and the hosting project's domain actually match before registering the client. A local client ID, secret, or session secret must never be copied to production.
+
+## Access model
+
+| Visitor | Team page and Team API | Puck editor and publishing API |
+| --- | --- | --- |
+| Signed out | Sign-in gate; Team data returns 401 | Denied |
+| Verified `@pioneercss.org` member | Allowed | Denied |
+| Verified member on `OIDC_ALLOWED_EMAILS` or `OIDC_ALLOWED_SUBJECTS` | Allowed | Allowed |
+| Outside-domain or unverified account | Denied | Denied |
+
+The broker ID token contains `sub`, optional `name`, and, with the `email` scope, `email` and `email_verified`. It does **not** contain Google's `hd` claim. Robotics checks the verified email domain during callback and whenever it reads a stored session. The editor allowlist is a separate decision. Broker `sub` values differ from Google `sub` values, so migrate subject allowlists deliberately. `OIDC_EDIT_POLICY=authenticated` does not open editing in broker mode.
+
+The active server implementation is [`server/auth.ts`](../server/auth.ts). The four Vercel route handlers live in [`api/auth/`](../api/auth/); Vite mounts the same handler in local development. [`server/editorApi.ts`](../server/editorApi.ts) checks the local session again on Team reads and all publishing requests. Browser state and navigation are in [`src/context/AuthContext.tsx`](../src/context/AuthContext.tsx). The older `src/server/auth.ts` path re-exports the same handler.
+
+## Local setup: one Robotics site
+
+The checked-in broker memory store includes a **development-only** client with ID `robotics-3010`, secret `local-robotics-3010-secret`, callback `http://localhost:3010/api/auth/callback`, and logout return `http://localhost:3010/`. The ignored [`.env.local`](../.env.local) in this checkout is configured for that fixture and has a separate, generated Robotics session secret. It preserves the other local app settings. It contains no approved editor addresses yet; add real approved addresses to `OIDC_ALLOWED_EMAILS` before testing Puck.
+
+1. In `pcssclubs-auth`, set `AUTH_ORIGIN=http://localhost:4000`, `AUTH_STORAGE=memory`, upstream provider credentials, `AUTH_SESSION_SECRET`, and `AUTH_ALLOWED_EMAIL_DOMAINS=pioneercss.org`. The upstream provider must register **the broker callback** `http://localhost:4000/callback`. Start it with `npm run dev`.
+2. Check `http://localhost:4000/health/ready` and `http://localhost:4000/.well-known/openid-configuration`. Discovery must report issuer `http://localhost:4000`.
+3. In this repository, run `npm run dev` and open `http://localhost:3010/api/auth/session`. Before sign-in it should report `configured: true` and `authenticated: false`.
+4. Open `http://localhost:3010/team/` and sign in. The browser should return through Robotics' `/api/auth/callback`. Recheck `/api/auth/session` in the same browser; a school member should have `role: "member"`. An allowlisted editor should have `role: "editor"` and `canEdit: true`.
+5. Open `/admin/` after signing in to the portal with the same broker. Robotics automatically checks the broker and opens Puck when that verified email is on this site's editor allowlist. An ordinary member sees an access message with **Use another account**. Test **Sign out** as well. Logout clears Robotics cookies, visits broker `/logout`, then returns to Robotics root.
+
+The broker also retains its earlier `robotics` fixture for `localhost:3000`. These fixtures are local only; the memory store cannot register arbitrary clients. For a realistic multi-site test, configure the broker with PostgreSQL and provision a distinct client for each site. See the portal's [individual club integration guide](../../../aarti/pcss-clubs/docs/connect-club-sites-to-central-login.md).
+
+## Register a dedicated client
+
+Use one client per site and environment. With the broker configured for PostgreSQL and migrations applied, provision Robotics from the broker repository:
+
+```sh
+npm run db:migrate
+npm run client:provision -- \
+  --client-id robotics-local \
+  --display-name "PCSS II Robotics local" \
+  --redirect-uri http://localhost:3010/api/auth/callback \
+  --logout-uri http://localhost:3010/
+```
+
+The command prints the client secret once. Set that ID and secret in Robotics' `.env.local`, replacing the fixture pair. If the ID already exists, use its saved secret or rotate it with `npm run client:rotate -- --client-id robotics-local`. Do not reuse a client secret across sites. The callback is registered with the **broker**; the broker's own `/callback` is registered with the upstream provider.
+
+## Environment reference
+
+Use [`.env.example`](../.env.example) as the template. OIDC values are server-side; never use a `VITE_` prefix for a secret. Process environment values take priority over local dotenv files in development. Restart the server after editing `.env.local`.
+
+| Variable | Local fixture | Production meaning |
+| --- | --- | --- |
+| `OIDC_IDENTITY_SOURCE` | `broker` | Keep `broker`; `direct` is only for an intentional rollback |
+| `OIDC_ISSUER` | `http://localhost:4000` | Exact HTTPS broker issuer, such as `https://auth.pcssclubs.org` |
+| `OIDC_CLIENT_ID` | `robotics-3010` | This site's registered broker client ID |
+| `OIDC_CLIENT_SECRET` | `local-robotics-3010-secret` | Secret for that client, held only by Robotics' server |
+| `OIDC_APP_ORIGIN` | `http://localhost:3010` | Exact public Robotics origin, with no path |
+| `OIDC_SESSION_SECRET` | Generated 32-byte base64url value | Fresh value for this site and environment; never copy the broker secret |
+| `OIDC_REQUIRED_EMAIL_DOMAIN` | `pioneercss.org` | Required verified member email domain |
+| `OIDC_ALLOWED_EMAILS` | Empty until editors are approved | Comma-separated verified editor email addresses |
+| `OIDC_ALLOWED_SUBJECTS` | Empty | Optional comma-separated broker subject IDs |
+
+Broker clients use `client_secret_post`; leave `OIDC_CLIENT_AUTH_METHOD` unset. `OIDC_REQUIRED_HOSTED_DOMAIN` applies only to direct-provider mode and does not authorize broker users. The broker's `AUTH_ALLOWED_EMAIL_DOMAINS` adds a boundary at the central service; Robotics still enforces its own member and editor rules.
+
+Generate a new Robotics session secret with:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+The site also has unrelated `GEMINI_API_KEY`, `APP_URL`, optional analytics/arcade settings, and `GITHUB_CONTENT_*` publishing settings. `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` belong to the retired password editor and are no longer used. See [page editor setup](PAGE_EDITOR.md) for publishing configuration.
+
+## Production and staging
+
+Choose a fixed HTTPS host for each deployment. The planned production example below assumes `https://pcssii.robotics.pcssclubs.org`; confirm the actual DNS and deployment host before provisioning. Register exact URIs, including scheme and trailing slash:
+
+```text
+Broker issuer:  https://auth.pcssclubs.org
+Robotics origin: https://pcssii.robotics.pcssclubs.org
+Callback:        https://pcssii.robotics.pcssclubs.org/api/auth/callback
+Logout return:   https://pcssii.robotics.pcssclubs.org/
+```
+
+Configure the broker's production PostgreSQL database, apply migrations, and register the Robotics client from the **broker repository** with its production environment loaded:
+
+```sh
+npm run db:migrate
+npm run client:provision -- \
+  --client-id robotics-prod \
+  --display-name "PCSS II Robotics production" \
+  --redirect-uri https://pcssii.robotics.pcssclubs.org/api/auth/callback \
+  --logout-uri https://pcssii.robotics.pcssclubs.org/
+```
+
+Provision only once per client ID. The command prints the secret once. Put it in the Robotics hosting provider's **Production** server-side environment with these settings:
+
+```dotenv
+OIDC_IDENTITY_SOURCE=broker
+OIDC_ISSUER=https://auth.pcssclubs.org
+OIDC_CLIENT_ID=robotics-prod
+OIDC_CLIENT_SECRET=<secret printed for robotics-prod>
+OIDC_APP_ORIGIN=https://pcssii.robotics.pcssclubs.org
+OIDC_SESSION_SECRET=<new production-only 32-byte base64url secret>
+OIDC_REQUIRED_EMAIL_DOMAIN=pioneercss.org
+OIDC_ALLOWED_EMAILS=<comma-separated approved editor addresses>
+OIDC_ALLOWED_SUBJECTS=
+```
+
+The ignored [`.env.prod`](../.env.prod) contains these production values and a generated Robotics session secret. It intentionally leaves `OIDC_CLIENT_SECRET` empty until the `robotics-prod` client is provisioned; that secret cannot be inferred from the broker. The editor allowlists are also empty until approved accounts are supplied. `.env.prod` is a reference for copying values into the hosting provider's **server-side Production environment**; the app does not load it automatically. Do not copy the local fixture secret or expose any secret through a `VITE_` variable. `OIDC_CLIENT_AUTH_METHOD=post` selects the broker's supported `client_secret_post` method. Set `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO` separately if editors must publish on Vercel; see [page editor setup](PAGE_EDITOR.md). Staging gets its own fixed host, broker client, client secret, and Robotics session secret.
+
+Redeploy after setting the environment. Check `https://auth.pcssclubs.org/health/ready`, broker discovery, and the broker JWKS endpoint, then open `https://pcssii.robotics.pcssclubs.org/api/auth/session` before sign-in. It should report `configured: true` and `authenticated: false`. Complete a real browser login from the production Robotics host, verify member and editor permissions, account switching, and logout. A ready broker alone does not prove that the school provider callback or Robotics client registration works.
+
+Existing Robotics sessions from a different issuer will need a new sign-in. Keep broker signing keys and client registration stable during rollout. The application requires HTTPS issuers except local `localhost` or `127.0.0.1` broker development; the app origin may use HTTP only on those local hosts.
+
+## Protocol and session behavior
+
+The site footer's **Edit site** link opens `/admin/`. That route starts the broker flow automatically when Robotics does not yet have editor access. If the browser already has a broker session from `pcss-clubs`, the broker returns the user without another credential prompt. Robotics then creates its own session and checks its own allowlist. A one-time browser guard prevents a failed or denied flow from redirecting repeatedly; the user can retry from the access screen, and automatic retry becomes available again after five minutes. Public pages remain browsable without an automatic login redirect.
+
+1. `GET /api/auth/start` creates a five-minute encrypted, HttpOnly flow cookie with PKCE verifier, state, nonce, and a same-site return path. It redirects to broker `/authorize` with `openid profile email`.
+2. Broker signs in through the school provider if needed. Its session can make a second club sign-in seamless, but every club still completes its own authorization code exchange.
+3. `GET /api/auth/callback` checks the flow and state, exchanges the one-time code server-side with `client_secret_post`, and lets `openid-client` validate the signed ID token, issuer, audience, expiry, and nonce. Robotics then applies its verified school email rule and creates an eight-hour encrypted, HttpOnly, host-only session cookie.
+4. `GET /api/auth/session` exposes only the local role and basic user display fields. Protected server endpoints read the same cookie and reapply current member and editor policy. Provider tokens and client secrets never reach browser code.
+5. **Use another account** sends `prompt=login` to the broker. `POST /api/auth/logout` requires the site's Origin, clears local session and flow cookies, and returns a broker logout URL. The browser visits that URL so the broker can clear its own cookie. Another club's existing local cookie is unaffected.
+
+The old `POST /api/editor` action `logout` does not clear an OIDC session. Use `/api/auth/logout` through the site UI.
+
+## Verification and troubleshooting
+
+Run `npm run lint` and `npm test`. The broker-specific tests cover local issuer validation, member and editor separation, denied email, and logout response. Then exercise a browser flow against the actual broker and upstream provider; unit tests cannot prove client registration or provider callback settings. Check member, editor, unverified/outside account, account switching, and logout. Verify an ordinary member gets 401 from a direct publishing request.
+
+| Symptom | Check |
+| --- | --- |
+| `configured: false` | Required OIDC values are missing from the server runtime; restart after editing local env |
+| Sign-in redirects to `/?auth=unavailable` | Broker reachability, discovery, client registration, callback match, and server logs |
+| Broker `invalid_client_or_redirect_uri` | Client ID and exact callback scheme, host, port, and path |
+| Token exchange `invalid_client` | Matching client secret and `client_secret_post` |
+| Everyone is denied Team | Verified email and `OIDC_REQUIRED_EMAIL_DOMAIN`; broker tokens have no `hd` |
+| Member cannot edit | Add an approved verified email or broker subject to this site's editor allowlist |
+| Account switch fails | Broker expects `prompt=login` |
+| Logout fails at broker | Register the exact Robotics root as a logout URI |
+| Local HTTP discovery fails | Use local `localhost` or `127.0.0.1` issuer; non-local issuers require HTTPS |
+
+For broker operations and key management, see the broker [README](../../../kailasa/pcssclubs-auth/README.md) and [operations guide](../../../kailasa/pcssclubs-auth/docs/OPERATIONS.md). For the portal's separate client setup, see its [central login guide](../../../aarti/pcss-clubs/docs/central-login-setup.md).

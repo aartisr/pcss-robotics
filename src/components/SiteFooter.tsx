@@ -21,6 +21,7 @@ const communityLinks: { section: NavSection; label: string }[] = [
 interface SiteFooterProps {
   onNavigate: (section: NavSection) => void;
   onOpenStudentModal: () => void;
+  isAuthenticated: boolean;
 }
 
 function FooterLink({ section, label, onNavigate }: { section: NavSection; label: string; onNavigate: (section: NavSection) => void }) {
@@ -28,10 +29,10 @@ function FooterLink({ section, label, onNavigate }: { section: NavSection; label
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     onNavigate(section);
-  }} className="text-sm text-slate-300 transition hover:text-white focus-visible:text-white">{label}</a>;
+  }} className="inline-flex min-h-11 items-center text-sm text-slate-300 transition hover:text-white focus-visible:text-white">{label}</a>;
 }
 
-export function SiteFooter({ onNavigate, onOpenStudentModal }: SiteFooterProps) {
+export function SiteFooter({ onNavigate, onOpenStudentModal, isAuthenticated }: SiteFooterProps) {
   return <footer id="site-footer" className="relative z-10 border-t border-[#1d3e70] bg-[#071326] py-12 text-slate-300" role="contentinfo">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,.6fr)_minmax(0,.7fr)] lg:gap-14">
@@ -46,12 +47,12 @@ export function SiteFooter({ onNavigate, onOpenStudentModal }: SiteFooterProps) 
 
         <nav aria-label="Explore the site" className="space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Explore</h2>
-          <div className="flex flex-col items-start gap-3">{exploreLinks.map(link => <FooterLink key={link.section} {...link} onNavigate={onNavigate} />)}</div>
+          <div className="flex flex-col items-start gap-1">{exploreLinks.map(link => <FooterLink key={link.section} {...link} onNavigate={onNavigate} />)}</div>
         </nav>
 
         <nav aria-label="Club and community" className="space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Community</h2>
-          <div className="flex flex-col items-start gap-3">{communityLinks.map(link => <FooterLink key={link.section} {...link} onNavigate={onNavigate} />)}<button type="button" onClick={onOpenStudentModal} className="text-sm text-sky-300 hover:text-sky-200">How to join</button></div>
+          <div className="flex flex-col items-start gap-1">{communityLinks.filter(link => isAuthenticated || link.section !== 'team').map(link => <FooterLink key={link.section} {...link} onNavigate={onNavigate} />)}<button type="button" onClick={onOpenStudentModal} className="min-h-11 text-sm text-sky-300 hover:text-sky-200">How to join</button><a href="/admin/" className="inline-flex min-h-11 items-center text-sm text-slate-300 transition hover:text-white focus-visible:text-white">Edit site</a></div>
         </nav>
       </div>
 

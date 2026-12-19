@@ -12,32 +12,37 @@ async function sessionStatus() {
     end(value: string) { result = value; },
   } as unknown as ServerResponse;
   await editorApi(request, response);
-  return JSON.parse(result) as { configured: boolean; authenticated: boolean; missingPublishConfig: string[] };
+  return JSON.parse(result) as { configured: boolean; authenticated: boolean; canEdit: boolean; memberAuthenticated?: boolean; user: unknown; missingPublishConfig: string[] };
 }
 
 test('editor session checks current server environment without exposing secrets', async () => {
-  const originalPassword = process.env.ADMIN_PASSWORD;
-  const originalSecret = process.env.ADMIN_SESSION_SECRET;
+  const original = Object.fromEntries(['OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_APP_ORIGIN', 'OIDC_SESSION_SECRET'].map(key => [key, process.env[key]]));
   try {
-    process.env.ADMIN_PASSWORD = 'test-password';
-    process.env.ADMIN_SESSION_SECRET = 'test-session-secret';
+    process.env.OIDC_ISSUER = 'https://identity.example';
+    process.env.OIDC_CLIENT_ID = 'test-client';
+    process.env.OIDC_CLIENT_SECRET = 'test-client-secret';
+    process.env.OIDC_APP_ORIGIN = 'http://localhost:3010';
+    process.env.OIDC_SESSION_SECRET = Buffer.alloc(32, 7).toString('base64url');
     const ready = await sessionStatus();
-    assert.deepEqual(ready, { configured: true, authenticated: false, missingPublishConfig: [] });
-    assert.ok(!JSON.stringify(ready).includes('test-session-secret'));
-
-    delete process.env.ADMIN_SESSION_SECRET;
-    assert.deepEqual(await sessionStatus(), { configured: false, authenticated: false, missingPublishConfig: [] });
+    assert.deepEqual(ready, { configured: true, authenticated: false, canEdit: false, memberAuthenticated: false, user: null, missingPublishConfig: [] });
+    delete process.env.OIDC_SESSION_SECRET;
+    assert.equal((await sessionStatus()).configured, false);
   } finally {
-    if (originalPassword === undefined) delete process.env.ADMIN_PASSWORD;
-    else process.env.ADMIN_PASSWORD = originalPassword;
-    if (originalSecret === undefined) delete process.env.ADMIN_SESSION_SECRET;
-    else process.env.ADMIN_SESSION_SECRET = originalSecret;
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 });
 
 test('deployed editor reports missing publishing settings without exposing values', async () => {
-  const original = Object.fromEntries(['VERCEL', 'GITHUB_CONTENT_TOKEN', 'GITHUB_CONTENT_REPO'].map(key => [key, process.env[key]]));
+  const original = Object.fromEntries(['VERCEL', 'GITHUB_CONTENT_TOKEN', 'GITHUB_CONTENT_REPO', 'OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_APP_ORIGIN', 'OIDC_SESSION_SECRET'].map(key => [key, process.env[key]]));
   try {
+    process.env.OIDC_ISSUER = 'https://identity.example';
+    process.env.OIDC_CLIENT_ID = 'test-client';
+    process.env.OIDC_CLIENT_SECRET = 'test-client-secret';
+    process.env.OIDC_APP_ORIGIN = 'http://localhost:3010';
+    process.env.OIDC_SESSION_SECRET = Buffer.alloc(32, 7).toString('base64url');
     process.env.VERCEL = '1';
     delete process.env.GITHUB_CONTENT_TOKEN;
     delete process.env.GITHUB_CONTENT_REPO;

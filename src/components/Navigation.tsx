@@ -2,26 +2,19 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavSection } from '../types';
 import { SchoolSeal } from './SchoolSeal';
 import {
-  Bot,
   HeartHandshake,
-  Sparkles,
   Users,
   Menu,
   X,
   Activity,
   GraduationCap,
   Search,
-  FlaskConical,
   ChevronDown,
   CheckCircle2,
-  Cpu,
   Gamepad2,
-  SunMoon,
-  Eye,
   BookOpen,
   Compass,
-  ArrowLeft,
-  LockKeyhole
+  ArrowLeft
 } from 'lucide-react';
 
 const SCHOOL_CLUBS_URL = 'https://saugus.pioneercss.org/apps/departments/clubs.jsp';
@@ -29,17 +22,19 @@ const SCHOOL_CLUBS_URL = 'https://saugus.pioneercss.org/apps/departments/clubs.j
 interface NavigationProps {
   activeSection: NavSection;
   onNavigate: (section: NavSection) => void;
-  onOpenGuide: () => void;
   onOpenStudentModal: () => void;
   onOpenCommandPalette: () => void;
+  isAuthenticated: boolean;
+  onSignIn: () => void;
 }
 
 export const Navigation: React.FC<NavigationProps> = ({
   activeSection,
   onNavigate,
-  onOpenGuide,
   onOpenStudentModal,
   onOpenCommandPalette,
+  isAuthenticated,
+  onSignIn,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -47,6 +42,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,7 +63,10 @@ export const Navigation: React.FC<NavigationProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMoreMenuOpen(false);
-        setMobileMenuOpen(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          menuButtonRef.current?.focus();
+        }
       }
     };
 
@@ -77,24 +76,29 @@ export const Navigation: React.FC<NavigationProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [mobileMenuOpen]);
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (mobileMenuOpen) {
+      const previousOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      drawerRef.current?.querySelector<HTMLElement>('a, button')?.focus();
+      return () => { document.body.style.overflow = previousOverflow; };
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const closeOnDesktop = () => { if (desktop.matches) setMobileMenuOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   // Primary navigation links across desktop (spacious & guaranteed zero overlap)
   const primaryNavItems: { id: NavSection; label: string; shortLabel: string; badge?: string; highlight?: boolean }[] = [
     { id: 'home', label: 'Home', shortLabel: 'Home' },
-    { id: 'team', label: 'Team', shortLabel: 'Team' },
+    ...(isAuthenticated ? [{ id: 'team' as const, label: 'Team', shortLabel: 'Team' }] : []),
     { id: 'outreach', label: 'Jams & Events', shortLabel: 'Events', highlight: true }
   ];
 
@@ -161,48 +165,39 @@ export const Navigation: React.FC<NavigationProps> = ({
             : 'bg-[#071326]/85 backdrop-blur-md border-b border-[#1d3e70]/80'
         }`}
       >
-        {/* 3-Column Zero-Overlap Container */}
-        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 min-w-0">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
 
           {/* Column 1: Left Brand Mark */}
-          <div className="flex flex-col shrink-0">
+          <div className="min-w-0 shrink flex items-center xl:max-w-[17rem]">
             <button
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-2.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
+              className="flex min-w-0 items-center gap-2 sm:gap-2.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
               aria-label="PCSS II Robotics Home"
             >
               <SchoolSeal />
 
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-sm sm:text-base tracking-tight text-white group-hover:text-sky-300 transition whitespace-nowrap">
+              <div className="flex min-w-0 flex-col">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate font-extrabold text-sm sm:text-base tracking-tight text-white group-hover:text-sky-300 transition">
                     PCSS II Robotics
                   </span>
-                  <span className="hidden sm:inline px-1.5 py-0.5 rounded text-[10px] font-bold font-mono tracking-wider bg-sky-950/90 text-sky-300 border border-sky-500/40 shrink-0">
+                  <span className="hidden 2xl:inline px-1.5 py-0.5 rounded text-[10px] font-bold font-mono tracking-wider bg-sky-950/90 text-sky-300 border border-sky-500/40 shrink-0">
                     #23548
                   </span>
                 </div>
-                <span className="hidden sm:block text-[10px] leading-tight text-slate-300">Pioneer Charter School of Science II</span>
+                <span className="hidden sm:block truncate text-[10px] leading-tight text-slate-300">Pioneer Charter School of Science II</span>
               </div>
             </button>
-            <a
-              href={SCHOOL_CLUBS_URL}
-              className="hidden lg:inline-flex items-center gap-1 self-start pl-[3.05rem] pt-0.5 text-[11px] font-medium leading-none text-sky-300 hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:underline underline-offset-2 transition-colors"
-              aria-label="Back to Pioneer Charter School of Science II clubs and activities"
-            >
-              <ArrowLeft className="w-3 h-3" aria-hidden="true" />
-              <span>Back to School Clubs</span>
-            </a>
           </div>
 
-          {/* Column 2: Center Navigation (Desktop Only, guaranteed flex containment) */}
-          <nav className="hidden lg:flex items-center justify-center gap-1 min-w-0 flex-1 px-2" aria-label="Main Navigation">
+          {/* The full navigation appears only when the brand and actions fit beside it. */}
+          <nav className="hidden xl:flex items-center justify-center gap-1 min-w-0 flex-1 px-2" aria-label="Main Navigation">
             {primaryNavItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => onNavigate(item.id)}
+                  onClick={() => { onNavigate(item.id); setMoreMenuOpen(false); }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                     isActive
@@ -227,10 +222,8 @@ export const Navigation: React.FC<NavigationProps> = ({
             {/* More Menu Dropdown */}
             <div className="relative" ref={moreMenuRef}>
               <button
-                onClick={() => {
-                  setMoreMenuOpen(prev => !prev);
-                          }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-medium transition-colors whitespace-nowrap ${
+                onClick={() => setMoreMenuOpen(prev => !prev)}
+                className={`flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-medium transition-colors whitespace-nowrap ${
                   isSecondaryActive
                     ? 'text-sky-300 font-semibold bg-sky-950/70 border border-sky-500/40'
                     : 'text-slate-200 hover:text-white hover:bg-white/[0.06]'
@@ -281,6 +274,8 @@ export const Navigation: React.FC<NavigationProps> = ({
                   </div>
 
                   <div className="mt-2 pt-2 border-t border-white/[0.08] px-1 pb-1">
+                    <a href={SCHOOL_CLUBS_URL} className="flex min-h-11 items-center gap-2 rounded-lg p-2 text-xs font-semibold text-sky-200 transition hover:bg-white/[0.06]"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to School Clubs</a>
+                    {!isAuthenticated && <button type="button" onClick={() => { onSignIn(); setMoreMenuOpen(false); }} className="w-full min-h-[44px] rounded-lg p-2 text-left text-xs font-semibold text-sky-200 transition hover:bg-white/[0.06]">Sign in for Team</button>}
                     <button
                       onClick={() => {
                         onOpenStudentModal();
@@ -301,37 +296,28 @@ export const Navigation: React.FC<NavigationProps> = ({
           </nav>
 
           {/* Column 3: Right Section (Utilities & Primary Action) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+
+            {!isAuthenticated && <button type="button" onClick={onSignIn} className="hidden md:inline-flex min-h-11 items-center rounded-xl border border-sky-400/40 px-3 text-xs font-bold text-sky-200 hover:bg-sky-950/60 whitespace-nowrap">Sign in<span className="hidden 2xl:inline"> for Team</span></button>}
 
             {/* Quick Jump (⌘K) Search Trigger */}
             <button
               onClick={onOpenCommandPalette}
-              className="hidden lg:flex items-center gap-1.5 sm:gap-2 p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#0b1e3b] hover:bg-[#102a52] text-slate-200 hover:text-white border border-[#1d3e70] text-xs font-mono transition shrink-0 min-h-[44px] min-w-[44px] justify-center"
+              className="hidden sm:flex items-center gap-1.5 sm:gap-2 p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#0b1e3b] hover:bg-[#102a52] text-slate-200 hover:text-white border border-[#1d3e70] text-xs font-mono transition shrink-0 min-h-[44px] min-w-[44px] justify-center"
               title="Open command palette (⌘K or /)"
               aria-label="Open Command Search"
             >
               <Search className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
               <span className="hidden 2xl:inline text-slate-300">Search</span>
-              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-[#071326] border border-[#1d3e70] text-[10px] text-slate-300 shrink-0">
+              <kbd className="hidden 2xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[#071326] border border-[#1d3e70] text-[10px] text-slate-300 shrink-0">
                 ⌘K
               </kbd>
-            </button>
-
-            {/* AI Strategy Copilot Trigger */}
-            <button
-              onClick={onOpenGuide}
-              className="relative p-2 rounded-xl bg-[#0b1e3b] hover:bg-purple-950/50 text-slate-200 hover:text-purple-300 border border-[#1d3e70] hover:border-purple-500/40 transition shrink-0 min-h-[44px] min-w-[44px] hidden lg:flex items-center justify-center"
-              title="Open site guide"
-              aria-label="Open site guide"
-            >
-              <Bot className="w-4 h-4 text-purple-400" aria-hidden="true" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
             </button>
 
             {/* Support action */}
             <button
               onClick={() => onNavigate('sponsors')}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white shadow-md shadow-sky-950/50 border border-sky-400/30 transition whitespace-nowrap shrink-0 min-h-[44px]"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white shadow-md shadow-sky-950/50 border border-sky-400/30 transition whitespace-nowrap shrink-0 min-h-[44px]"
             >
               <HeartHandshake className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
               <span className="hidden sm:inline">Sponsorship</span>
@@ -340,32 +326,15 @@ export const Navigation: React.FC<NavigationProps> = ({
 
             {/* Mobile Drawer Hamburger (Visible up to lg breakpoint) */}
             <button
+              ref={menuButtonRef}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-[#0b1e3b] border border-[#1d3e70] transition shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="xl:hidden p-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-[#0b1e3b] border border-[#1d3e70] transition shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
             </button>
-          </div>
-        </div>
-
-        <div className="border-t border-amber-400/20 bg-amber-500/10 px-3 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-100 sm:text-[11px] sm:tracking-[0.16em]">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" aria-hidden="true" />
-              <span className="whitespace-nowrap">Work in Progress</span>
-              <span className="hidden border-l border-amber-300/40 pl-2 text-[10px] font-normal normal-case tracking-normal text-amber-100/75 lg:inline">Website updates underway</span>
-            </div>
-            <a
-              href="/admin/"
-              className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-sky-200 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071326]"
-              aria-label="Admin page editor"
-            >
-              <LockKeyhole className="h-3.5 w-3.5 text-sky-300 transition-colors group-hover:text-white" aria-hidden="true" />
-              <span>Admin</span>
-            </a>
           </div>
         </div>
 
@@ -377,7 +346,16 @@ export const Navigation: React.FC<NavigationProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Mobile Navigation Menu"
-            className="lg:hidden border-b border-[#1d3e70] bg-[#071326] px-4 pt-3 pb-6 space-y-4 max-h-[calc(100dvh-6.75rem)] overflow-y-auto no-scrollbar w-full max-w-full animate-in fade-in slide-in-from-top-2 duration-150 shadow-2xl"
+            onKeyDown={event => {
+              if (event.key !== 'Tab') return;
+              const focusable = drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+              if (!focusable?.length) return;
+              const first = focusable[0];
+              const last = focusable[focusable.length - 1];
+              if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+              else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }}
+            className="xl:hidden absolute inset-x-0 top-full z-[70] h-[calc(100dvh-4rem)] space-y-4 overflow-y-auto overscroll-contain border-t border-[#1d3e70] bg-[#071326] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl no-scrollbar"
           >
             <a
               href={SCHOOL_CLUBS_URL}
@@ -401,6 +379,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <span>Search pages and site actions</span>
               </span>
             </button>
+            {!isAuthenticated && <button type="button" onClick={() => { onSignIn(); setMobileMenuOpen(false); }} className="w-full flex items-center justify-center rounded-xl border border-sky-400/40 px-3.5 py-3 text-sm font-bold text-sky-200 hover:bg-sky-950/60 min-h-[48px]">Sign in to view Team</button>}
 
             {/* Navigation Links Grouped Cleanly with 48px Touch Targets */}
             <div className="space-y-1.5" role="navigation" aria-label="Mobile Primary Navigation">
@@ -488,16 +467,6 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <span>Sponsorship</span>
               </button>
 
-              <button
-                onClick={() => {
-                  onOpenGuide();
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-slate-300 hover:text-purple-300 text-xs font-medium transition min-h-[44px]"
-              >
-                <Bot className="w-4 h-4 text-purple-400" aria-hidden="true" />
-                <span>Open site guide</span>
-              </button>
             </div>
           </div>
         )}

@@ -60,11 +60,11 @@ export const SectionHeaderBreadcrumb: React.FC<SectionHeaderBreadcrumbProps> = (
 
   return (
     <div className="w-full max-w-full overflow-hidden border-b border-[#1d3e70] bg-[#071326]/90 backdrop-blur-md sticky top-16 z-20 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between text-xs text-slate-300 gap-2">
+      <div className="max-w-7xl mx-auto min-h-11 px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-slate-300 gap-2">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 min-w-0 overflow-hidden">
           <button
             onClick={() => onNavigate('home')}
-            className="flex items-center gap-1.5 text-slate-300 hover:text-white transition font-medium text-xs shrink-0"
+            className="flex min-h-11 items-center gap-1.5 text-slate-300 hover:text-white transition font-medium text-xs shrink-0"
           >
             <Home className="w-3.5 h-3.5 shrink-0" />
             <span>Home</span>

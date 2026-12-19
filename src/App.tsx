@@ -19,8 +19,10 @@ import { ArrowUp } from 'lucide-react';
 import { PageRenderer } from './editor/config';
 import { defaultPage, loadPage } from './editor/pageData';
 import type { Data } from '@puckeditor/core';
+import { useAuth } from './context/AuthContext';
 
 export default function App() {
+  const auth = useAuth();
   const { activeSection, navigateTo } = useUrlNavigation('home');
   const [pageData, setPageData] = useState<Data>(() => defaultPage(activeSection));
   const pageMeta = pageData.root?.props as { title?: string; description?: string } | undefined;
@@ -80,8 +82,6 @@ export default function App() {
 
       {/* Heavenly Celestial Starfield Background */}
       <CelestialStarfield aura={aura} />
-      <div className="work-in-progress-watermark" aria-hidden="true">Work in Progress</div>
-
       {/* Toast Notification Stack */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
@@ -89,9 +89,10 @@ export default function App() {
       <Navigation
         activeSection={activeSection}
         onNavigate={navigateTo}
-        onOpenGuide={() => setIsGuideOpen(true)}
         onOpenStudentModal={() => setIsStudentModalOpen(true)}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        isAuthenticated={auth.authenticated}
+        onSignIn={() => auth.signIn('/team/')}
       />
 
       {/* Contextual Breadcrumb Bar for Zero-Disorientation Navigation */}
@@ -100,7 +101,7 @@ export default function App() {
       {/* Main Dynamic View Content */}
       <main id="main-content" className="flex-1 w-full relative z-10">
         <SectionErrorBoundary key={activeSection}>
-          <PageRenderer data={pageData} onNavigate={navigateTo} sponsor={sponsor} />
+          {activeSection === 'team' && auth.status !== 'loading' && !auth.authenticated ? <TeamSignIn onSignIn={() => auth.signIn('/team/')} /> : activeSection === 'team' && auth.status === 'loading' ? <div className="mx-auto max-w-7xl px-4 py-20 text-slate-300" role="status">Checking sign-in…</div> : <PageRenderer data={pageData} onNavigate={navigateTo} sponsor={sponsor} />}
         </SectionErrorBoundary>
       </main>
 
@@ -122,6 +123,7 @@ export default function App() {
         activeSection={activeSection}
         onNavigate={navigateTo}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        isAuthenticated={auth.authenticated}
       />
 
       {/* Modals & Command Engine */}
@@ -136,15 +138,20 @@ export default function App() {
           setOpenW9Directly(true);
         }}
         onToggleAura={toggleAura}
+        isAuthenticated={auth.authenticated}
       />
-      <SiteGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} onNavigate={navigateTo} />
+      <SiteGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} onNavigate={navigateTo} isAuthenticated={auth.authenticated} />
       <StudentJoinModal
         isOpen={isStudentModalOpen}
         onClose={() => setIsStudentModalOpen(false)}
       />
 
-      <SiteFooter onNavigate={navigateTo} onOpenStudentModal={() => setIsStudentModalOpen(true)} />
+      <SiteFooter onNavigate={navigateTo} onOpenStudentModal={() => setIsStudentModalOpen(true)} isAuthenticated={auth.authenticated} />
     </div>
   );
+}
+
+function TeamSignIn({ onSignIn }: { onSignIn: () => void }) {
+  return <section className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-start justify-center px-4 py-16 sm:px-6 lg:px-8"><p className="text-xs font-bold uppercase tracking-[.2em] text-sky-300">Members area</p><h1 className="mt-3 text-4xl font-black text-white">Sign in to view the team.</h1><p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300">Team profiles and planning information are available after you sign in with an approved account.</p><button type="button" onClick={onSignIn} className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white hover:bg-sky-500">Sign in to continue</button></section>;
 }
 

@@ -1,0 +1,10 @@
+import React from 'react';
+import type { EditorPlugin, PageProps } from '../core/types';
+import { INITIAL_TEAM_ROSTER } from '../../data/teamRosterData';
+const TeamSection = React.lazy(() => import('../../components/TeamSection').then(module => ({ default: module.TeamSection })));
+
+export const peoplePlugin: EditorPlugin = {
+  id: 'people', category: { title: 'People', components: ['TeamRoster'] }, components: {
+    TeamRoster: { label: 'Team roster', fields: { members: { type: 'array', label: 'Team members', getItemSummary: (member: { name: string }) => member.name || 'New member', defaultItemProps: () => ({ id: `student-${crypto.randomUUID()}`, name: '', role: 'Robotics Member', grade: 'Grade 9', division: 'Software & Autonomous', specialty: '' }), arrayFields: { id: { type: 'text', visible: false }, name: { type: 'text', label: 'Name' }, role: { type: 'text', label: 'Role' }, grade: { type: 'select', label: 'Grade', options: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'Faculty Advisor'].map(value => ({ label: value, value })) }, division: { type: 'select', label: 'Division', options: ['Hardware & CAD', 'Software & Autonomous', 'Electrical & Systems', 'Business & Outreach', 'Mentorship'].map(value => ({ label: value, value })) }, specialty: { type: 'textarea', label: 'Focus or specialty' }, profileUrl: { type: 'text', label: 'Profile link' }, specialtyUrl: { type: 'text', label: 'Work link' }, competition: { type: 'text', label: 'Competition' }, competitionDeadline: { type: 'text', label: 'Competition deadline' }, tshirtSize: { type: 'select', label: 'Shirt size', options: ['', 'XS', 'S', 'M', 'L', 'XL', 'XXL'].map(value => ({ label: value || 'Not set', value })) }, tshirtColor: { type: 'text', label: 'Shirt color' }, notes: { type: 'textarea', label: 'Notes' } } } }, defaultProps: { members: INITIAL_TEAM_ROSTER }, render: (props: PageProps['TeamRoster']) => <React.Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-12 text-slate-300">Loading team…</div>}><TeamSection roster={props.members} /></React.Suspense> },
+  },
+};

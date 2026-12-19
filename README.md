@@ -1,6 +1,6 @@
 # PCSS II Robotics website
 
-Page content is edited at `/admin/` with Puck and stored in [`templates/`](templates/). See [Page editor setup](docs/PAGE_EDITOR.md) for password and publishing configuration.
+Page content is edited at `/admin/` with Puck and stored in [`templates/`](templates/). Editors sign in through the central PCSS Clubs broker. See [central authentication](docs/OIDC_AUTH.md) and [page editor setup](docs/PAGE_EDITOR.md).
 
 React and TypeScript site for PCSS II Robotics. The public build is a Vite static site; the optional `server.ts` provides local WebSocket arcade rooms.
 
@@ -16,6 +16,10 @@ The project `.npmrc` uses your user-level npm registry for local installs, inclu
 npm ci
 npm run dev
 ```
+
+The development server defaults to `http://localhost:3010` (override with `PORT`). The ignored `.env.local` in this checkout uses the broker's local Robotics client at `http://localhost:4000`. Start `pcssclubs-auth` to exercise sign-in; see [central authentication](docs/OIDC_AUTH.md) for setup, production client registration, and permissions.
+
+When the portal runs beside Robotics, Vite hot reload uses port 24679 for Robotics so it does not collide with the portal's port 24678. Set `ROBOTICS_HMR_PORT` only if 24679 is occupied, then restart Robotics.
 
 Run the checks before publishing:
 

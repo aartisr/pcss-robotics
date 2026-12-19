@@ -27,6 +27,7 @@ interface CommandPaletteModalProps {
   onOpenStudentModal: () => void;
   onOpenW9Modal: () => void;
   onToggleAura: () => void;
+  isAuthenticated: boolean;
 }
 
 interface PaletteItem {
@@ -46,7 +47,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onOpenGuide,
   onOpenStudentModal,
   onOpenW9Modal,
-  onToggleAura
+  onToggleAura,
+  isAuthenticated
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -169,6 +171,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   // Filter items based on query
   const filtered = items.filter((item) => {
+    if (!isAuthenticated && item.id === 'nav-team') return false;
     if (!query.trim()) return true;
     const q = query.toLowerCase();
     return (
