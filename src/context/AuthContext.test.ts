@@ -65,3 +65,38 @@ test('the site stays inert through the session check and becomes usable after su
     await browser.happyDOM.cancelAsync();
   }
 });
+
+test('explicit sign-in shows feedback before navigation and prevents a second request', async () => {
+  const browser = new Window({ url: 'http://localhost:3010/team/' });
+  Object.assign(globalThis, { window: browser, document: browser.document, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.defineProperty(globalThis, 'navigator', { value: browser.navigator, configurable: true });
+  for (const name of ['HTMLElement', 'Element', 'Node'] as const) Object.assign(globalThis, { [name]: browser[name] });
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => Response.json({ configured: true, authenticated: false, broker: false, canEdit: false })) as typeof fetch;
+  const { AuthProvider, useAuth } = await import('./AuthContext');
+  function Probe() {
+    const auth = useAuth();
+    return React.createElement('button', { type: 'button', onClick: () => auth.signIn('/team/') }, 'Sign in');
+  }
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  const destinations: string[] = [];
+  Object.defineProperty(browser.location, 'assign', { configurable: true, value: (url: string) => { destinations.push(url); } });
+  try {
+    await act(async () => root.render(React.createElement(AuthProvider, null, React.createElement(Probe))));
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+    await act(async () => container.querySelector('button')?.click());
+    assert.equal(destinations.length, 0);
+    assert.equal(container.querySelector('[aria-busy]')?.getAttribute('aria-busy'), 'true');
+    assert.match(container.querySelector('.auth-check-panel-immediate')?.textContent ?? '', /Opening school sign-in/);
+    await act(async () => container.querySelector('button')?.click());
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 120)); });
+    assert.deepEqual(destinations, ['/api/auth/start?returnTo=%2Fteam%2F']);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    globalThis.fetch = originalFetch;
+    await browser.happyDOM.cancelAsync();
+  }
+});

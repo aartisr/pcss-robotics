@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { claimAutoSsoAttempt, clearLocalSignOut, localSignOutActive, markLocalSignOut } from './autoSso';
 import { AuthCheckOverlay } from '../components/AuthCheckOverlay';
 
@@ -9,13 +10,17 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>(initial);
-  const [authRedirectPending, setAuthRedirectPending] = useState(false);
+  const [redirectPhase, setRedirectPhase] = useState<'silent' | 'sign-in' | 'switch-account' | null>(null);
+  const [redirectError, setRedirectError] = useState(false);
   const redirecting = useRef(false);
+  const redirectTimer = useRef<number | null>(null);
+  const redirectWatchdog = useRef<number | null>(null);
+  const lastManualRedirect = useRef<{ returnTo: string; phase: 'sign-in' | 'switch-account' } | null>(null);
   const refreshVersion = useRef(0);
   const refresh = useCallback(async () => {
     const version = ++refreshVersion.current;
     setState(current => ({ ...current, status: 'loading' }));
-    setAuthRedirectPending(false);
+    setRedirectPhase(null);
     try {
       const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(8_000) });
       if (!response.ok) throw new Error('Authentication service unavailable');
@@ -41,11 +46,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const returnTo = current.pathname + current.search + current.hash;
     redirecting.current = true;
-    setAuthRedirectPending(true);
+    setRedirectPhase('silent');
     try { window.location.assign(`/api/auth/start?silent=1&returnTo=${encodeURIComponent(returnTo)}`); }
-    catch { redirecting.current = false; setAuthRedirectPending(false); }
+    catch { redirecting.current = false; setRedirectPhase(null); setRedirectError(true); }
   }, [state.status, state.configured, state.broker, state.authenticated]);
-  const blocked = state.status === 'loading' || authRedirectPending;
+  useEffect(() => () => {
+    if (redirectTimer.current !== null) window.clearTimeout(redirectTimer.current);
+    if (redirectWatchdog.current !== null) window.clearTimeout(redirectWatchdog.current);
+  }, []);
+  const blocked = state.status === 'loading' || redirectPhase !== null;
   useLayoutEffect(() => {
     if (!blocked) return;
     const previous = document.body.style.overflow;
@@ -62,12 +71,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('keyup', stopSiteShortcuts, true);
     };
   }, [blocked]);
-  const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } setAuthRedirectPending(true); try { window.location.assign(`/api/auth/start?returnTo=${encodeURIComponent(returnTo)}`); } catch { setAuthRedirectPending(false); } }, []);
-  const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } setAuthRedirectPending(true); try { window.location.assign(`/api/auth/start?chooseAccount=1&returnTo=${encodeURIComponent(returnTo)}`); } catch { setAuthRedirectPending(false); } }, []);
+  const startManualSignIn = useCallback((returnTo: string, phase: 'sign-in' | 'switch-account') => {
+    if (redirecting.current) return;
+    redirecting.current = true;
+    lastManualRedirect.current = { returnTo, phase };
+    try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ }
+    // Commit the interstitial before navigation. A same-event assign can prevent React from ever painting it.
+    flushSync(() => { setRedirectError(false); setRedirectPhase(phase); });
+    const destination = `/api/auth/start?${phase === 'switch-account' ? 'chooseAccount=1&' : ''}returnTo=${encodeURIComponent(returnTo)}`;
+    const fail = () => { redirecting.current = false; setRedirectPhase(null); setRedirectError(true); };
+    redirectTimer.current = window.setTimeout(() => {
+      redirectTimer.current = null;
+      try {
+        window.location.assign(destination);
+        // If navigation was blocked or stalled, restore a usable page with a retry action.
+        redirectWatchdog.current = window.setTimeout(fail, 15_000);
+      } catch { fail(); }
+    }, 90);
+  }, []);
+  const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => startManualSignIn(returnTo, 'sign-in'), [startManualSignIn]);
+  const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => startManualSignIn(returnTo, 'switch-account'), [startManualSignIn]);
   const signOut = useCallback(async () => { try { const response = await fetch('/api/auth/logout', { method: 'POST', headers: { Origin: window.location.origin }, credentials: 'same-origin' }); if (!response.ok) return false; try { markLocalSignOut(window.localStorage); } catch { /* Memory fallback prevents immediate sign-in. */ } await refresh(); return true; } catch { return false; } }, [refresh]);
   return <AuthContext.Provider value={{ ...state, signIn, signOut, useAnotherAccount, refresh }}>
     <div inert={blocked} aria-busy={blocked} className={blocked ? 'pointer-events-none select-none' : undefined}>{children}</div>
-    {blocked && <AuthCheckOverlay phase={authRedirectPending ? 'broker' : 'session'} />}
+    {blocked && <AuthCheckOverlay phase={redirectPhase ?? 'session'} />}
+    {redirectError && <div className="fixed inset-x-4 bottom-4 z-[1001] mx-auto flex max-w-md items-center gap-3 rounded-xl border border-amber-300 bg-[#0b1e3b] p-4 text-sm text-white shadow-2xl" role="alert"><span className="flex-1">School sign-in did not open. Please try again.</span><button type="button" onClick={() => { const last = lastManualRedirect.current; if (last) startManualSignIn(last.returnTo, last.phase); else signIn(); }} className="min-h-11 rounded-lg bg-sky-600 px-3 font-semibold hover:bg-sky-500">Retry</button><button type="button" onClick={() => setRedirectError(false)} className="min-h-11 px-2 font-semibold">Dismiss</button></div>}
     <span className="sr-only" role="status" aria-live="polite">{!blocked && state.status === 'ready' ? 'School sign-in check complete.' : !blocked && state.status === 'error' ? 'School sign-in could not be checked. Public pages are available.' : ''}</span>
   </AuthContext.Provider>;
 }
