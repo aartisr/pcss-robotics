@@ -44,6 +44,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   const planningMenuRef = useRef<HTMLDetailsElement>(null);
   // Tab navigation
   const [activeTab, setActiveTab] = useState<'mentors' | 'roster' | 'competitions' | 'proposals'>('roster');
+  const [actionFeedback, setActionFeedback] = useState('');
 
   // Core reactive data with localStorage sync
   const [mentors, setMentors] = useState<FacultyMentor[]>(() => {
@@ -236,6 +237,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   const handleDeleteMentor = (id: string, name: string) => {
     if (confirm(`Are you sure you want to remove ${name} from the Faculty & Mentors roster?`)) {
       setMentors(prev => prev.filter(m => m.id !== id));
+      setActionFeedback(`${name} removed from the mentor list in this browser.`);
     }
   };
 
@@ -281,6 +283,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
 
     setIsAddMentorOpen(false);
     setEditingMentor(null);
+    setActionFeedback(editingMentor ? 'Mentor changes are visible in this browser.' : 'Mentor added to the list in this browser.');
   };
 
   // Handle student save
@@ -319,6 +322,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
 
     setIsAddStudentOpen(false);
     setEditingStudent(null);
+    setActionFeedback(editingStudent ? 'Student changes are visible in this browser.' : 'Student added to the roster in this browser.');
   };
 
   const handleOpenEdit = (student: TeamMember) => {
@@ -330,6 +334,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   const handleDeleteStudent = (id: string, name: string) => {
     if (confirm(`Remove ${name} from the active roster?`)) {
       setMembers(prev => prev.filter(m => m.id !== id));
+      setActionFeedback(`${name} removed from the roster in this browser.`);
     }
   };
 
@@ -358,6 +363,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   const handleDeleteCompetition = (id: string, name: string) => {
     if (confirm(`Are you sure you want to delete the competition "${name}"?`)) {
       setCompetitions(prev => prev.filter(c => c.id !== id));
+      setActionFeedback(`${name} removed from competitions in this browser.`);
     }
   };
 
@@ -405,6 +411,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
       venue: ''
     });
     setCompStudentInput('');
+    setActionFeedback(editingComp ? 'Competition changes are visible in this browser.' : 'Competition added in this browser.');
   };
 
   // Proposal CRUD handlers
@@ -432,6 +439,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   const handleDeleteProposal = (id: string, title: string) => {
     if (confirm(`Are you sure you want to delete the strategic proposal "${title}"?`)) {
       setProposals(prev => prev.filter(p => p.id !== id));
+      setActionFeedback(`${title} removed from ideas in this browser.`);
     }
   };
 
@@ -480,6 +488,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
       proposal: ''
     });
     setPropTagsInput('');
+    setActionFeedback(editingProp ? 'Idea changes are visible in this browser.' : 'Idea added in this browser.');
   };
 
   // Upvote proposal
@@ -490,6 +499,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
   // Export Roster as CSV
   const handleExportCsv = () => {
     downloadRosterCsv(members);
+    setActionFeedback('Roster CSV download started.');
   };
 
   // Filtered members
@@ -528,6 +538,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
         </details>}
       </nav>
       {!roster && <p className="text-xs leading-relaxed text-slate-400">Changes you make here stay in this browser; they are not shared with the school or other visitors.</p>}
+      {actionFeedback && <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-100"><CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />{actionFeedback}</p>}
 
       {/* TAB 0: MENTORS & TEACHERS */}
       {activeTab === 'mentors' && (

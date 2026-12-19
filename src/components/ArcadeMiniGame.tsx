@@ -90,6 +90,8 @@ export const ArcadeMiniGame: React.FC = () => {
 
   // --- MULTIPLAYER WEBSOCKET STATE ---
   const [wsConnected, setWsConnected] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
+  const [connectionAttempt, setConnectionAttempt] = useState(0);
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [roomName, setRoomName] = useState('prime-arena');
   const [playerName, setPlayerName] = useState(() => {
@@ -188,12 +190,19 @@ export const ArcadeMiniGame: React.FC = () => {
     wsUrl.searchParams.set('name', playerName);
     wsUrl.searchParams.set('alliance', selectedAlliance);
 
+    setWsConnected(false);
+    setConnectionStatus('connecting');
     const socket = new WebSocket(wsUrl.toString());
     wsRef.current = socket;
+    const connectionTimeout = window.setTimeout(() => {
+      if (socket.readyState === WebSocket.CONNECTING) socket.close();
+    }, 8_000);
 
     socket.onopen = () => {
       if (!isSubscribed) return;
+      window.clearTimeout(connectionTimeout);
       setWsConnected(true);
+      setConnectionStatus('connected');
       // Start ping loop
       const pingInterval = setInterval(() => {
         if (socket.readyState === WebSocket.OPEN) {
@@ -240,21 +249,27 @@ export const ArcadeMiniGame: React.FC = () => {
 
     socket.onclose = () => {
       if (!isSubscribed) return;
+      window.clearTimeout(connectionTimeout);
       setWsConnected(false);
+      setConnectionStatus('disconnected');
       if ((socket as any)._pingInterval) clearInterval((socket as any)._pingInterval);
     };
 
     socket.onerror = () => {
+      if (!isSubscribed) return;
+      window.clearTimeout(connectionTimeout);
       setWsConnected(false);
+      setConnectionStatus('disconnected');
     };
 
     return () => {
       isSubscribed = false;
+      window.clearTimeout(connectionTimeout);
       if ((socket as any)._pingInterval) clearInterval((socket as any)._pingInterval);
       socket.close();
       wsRef.current = null;
     };
-  }, [activeTab, roomName, selectedAlliance]);
+  }, [activeTab, roomName, selectedAlliance, connectionAttempt]);
 
   // Keyboard controls listener
   useEffect(() => {
@@ -919,7 +934,7 @@ export const ArcadeMiniGame: React.FC = () => {
               {/* Connection Status & Actions */}
               <div className="flex flex-col justify-end">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-mono">
+                  <div className="flex items-center gap-2 text-xs font-mono" role="status">
                     {wsConnected ? (
                       <span className="flex items-center gap-1.5 text-emerald-400">
                         <Wifi className="w-3.5 h-3.5" />
@@ -928,10 +943,12 @@ export const ArcadeMiniGame: React.FC = () => {
                     ) : (
                       <span className="flex items-center gap-1.5 text-rose-400">
                         <WifiOff className="w-3.5 h-3.5" />
-                        <span>Connecting...</span>
+                        <span>{connectionStatus === 'connecting' ? 'Connecting…' : 'Connection lost'}</span>
                       </span>
                     )}
                   </div>
+
+                  {!wsConnected && connectionStatus === 'disconnected' && <button type="button" onClick={() => setConnectionAttempt(attempt => attempt + 1)} className="min-h-11 rounded-lg border border-rose-400/50 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-950/50">Retry connection</button>}
 
                   <button
                     onClick={handleToggleAi}
