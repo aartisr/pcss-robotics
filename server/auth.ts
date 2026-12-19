@@ -62,5 +62,14 @@ export async function authHandler(request: Request, action: 'start' | 'callback'
     const value: Identity = { sub: claims.sub, issuer: claims.iss, name: typeof claims.name === 'string' ? claims.name : undefined, email: typeof claims.email === 'string' ? claims.email : undefined, emailVerified: claims.email_verified === true, hostedDomain: typeof claims.hd === 'string' ? claims.hd : undefined, exp: Date.now() + SESSION_SECONDS * 1000 };
     if (!permitted(value, config)) return unavailable(request, 'email_policy');
     const response = new Response(null, { status: 302, headers: { Location: new URL(flow.returnTo, config.origin).href, 'Cache-Control': 'no-store' } }); response.headers.append('Set-Cookie', cookieHeader(config, 'flow', '', 0)); response.headers.append('Set-Cookie', cookieHeader(config, 'session', seal(value, config.key), SESSION_SECONDS)); return response;
-  } catch (error) { console.error('[pcss-oidc] authentication failed', { stage, error: error instanceof Error ? error.name : 'unknown' }); return unavailable(request, stage); }
+  } catch (error) {
+    const oauth = error && typeof error === 'object' ? error as { error?: unknown; status?: unknown } : null;
+    console.error('[pcss-oidc] authentication failed', {
+      stage,
+      error: error instanceof Error ? error.name : 'unknown',
+      oauthError: typeof oauth?.error === 'string' ? oauth.error : undefined,
+      status: typeof oauth?.status === 'number' ? oauth.status : undefined,
+    });
+    return unavailable(request, stage);
+  }
 }
