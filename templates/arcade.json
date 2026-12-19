@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "title": "Robotics Arcade | PCSS II Robotics",
-      "description": "Explore the interactive robotics arcade and driving game created for the PCSS II Robotics site."
+      "description": "Play the PCSS II Robotics driving game and explore how teamwork, timing, and control affect a robotics challenge."
     }
   },
   "content": [
@@ -10,9 +10,10 @@
       "type": "SectionIntro",
       "props": {
         "id": "SectionIntro-17",
-        "eyebrow": "Play",
+        "eyebrow": "Play and practice",
         "title": "Robotics arcade",
-        "description": "Try an interactive challenge."
+        "description": "Drive, collect, and score in a playful robot game. Try a round, compare strategies, and see how clear controls make teamwork easier.",
+        "level": "h1"
       }
     },
     {
@@ -20,6 +21,18 @@
       "props": {
         "id": "Feature-18",
         "feature": "arcade"
+      }
+    },
+    {
+      "type": "Callout",
+      "props": {
+        "id": "Callout-arcade-next",
+        "eyebrow": "From play to engineering",
+        "title": "What makes a robot easy to drive?",
+        "text": "Explore the real design questions behind movement, mechanisms, and sensing. The game is a starting point for better questions.",
+        "buttonLabel": "Explore robot design",
+        "buttonHref": "/robots/",
+        "tone": "blue"
       }
     }
   ]

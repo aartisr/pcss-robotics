@@ -15,8 +15,6 @@ import {
   Sparkles, 
   Calendar, 
   Shirt, 
-  Database, 
-  Download, 
   CheckCircle2, 
   Filter, 
   Lightbulb, 
@@ -28,7 +26,6 @@ import {
   ExternalLink,
   Info,
   ChevronRight,
-  ShieldCheck,
   Zap,
   GraduationCap,
   Mail,
@@ -47,7 +44,7 @@ const STORAGE_KEYS = {
 export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => {
   const planningMenuRef = useRef<HTMLDetailsElement>(null);
   // Tab navigation
-  const [activeTab, setActiveTab] = useState<'mentors' | 'roster' | 'competitions' | 'proposals' | 'database'>('roster');
+  const [activeTab, setActiveTab] = useState<'mentors' | 'roster' | 'competitions' | 'proposals'>('roster');
 
   // Core reactive data with localStorage sync
   const [mentors, setMentors] = useState<FacultyMentor[]>(() => {
@@ -528,9 +525,9 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
             <Users className="w-3.5 h-3.5 text-cyan-400" />
             <span>PCSS II Robotics</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
             Our team
-          </h1>
+          </h2>
           <p className="text-sm text-slate-400 max-w-3xl leading-relaxed">
             Meet the students and mentors who make PCSS II Robotics a team.
           </p>
@@ -544,7 +541,7 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
         <details ref={planningMenuRef} className="relative group">
           <summary className="cursor-pointer list-none rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">Planning tools</summary>
           <div className="absolute left-0 top-full z-20 mt-2 w-60 rounded-xl border border-white/10 bg-slate-900 p-2 shadow-xl">
-            {([['competitions', 'Competitions'], ['proposals', 'Ideas & proposals'], ['database', 'Database guide']] as const).map(([tab, label]) => <button key={tab} type="button" onClick={() => { setActiveTab(tab); planningMenuRef.current?.removeAttribute('open'); }} className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${activeTab === tab ? 'bg-sky-600 text-white' : 'text-slate-200 hover:bg-slate-800'}`}>{label}</button>)}
+            {([['competitions', 'Competitions'], ['proposals', 'Ideas & proposals']] as const).map(([tab, label]) => <button key={tab} type="button" onClick={() => { setActiveTab(tab); planningMenuRef.current?.removeAttribute('open'); }} className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${activeTab === tab ? 'bg-sky-600 text-white' : 'text-slate-200 hover:bg-slate-800'}`}>{label}</button>)}
           </div>
         </details>
       </nav>
@@ -854,164 +851,6 @@ export const TeamSection: React.FC<{ roster?: TeamMember[] }> = ({ roster }) => 
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: FREE CLOUD DATABASE ARCHITECTURE GUIDE */}
-      {activeTab === 'database' && (
-        <div className="space-y-8 p-6 sm:p-8 rounded-3xl bg-slate-900/80 border border-white/10 backdrop-blur-2xl">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-950/80 text-amber-300 border border-amber-500/30 font-mono">
-              <Database className="w-3.5 h-3.5 text-amber-400" />
-              <span>FREE DATABASE ARCHITECTURE RECOMMENDATION</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              Recommended Free Databases for PCSS II Robotics
-            </h2>
-            <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-              To allow all students and mentors to add, edit, and vote in real time from any phone or computer without paying a dime, here are the top 3 free cloud persistence solutions tailored for school robotics teams.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Recommendation 1: Firebase Firestore */}
-            <div className="p-6 rounded-2xl bg-slate-950 border border-amber-500/40 space-y-4 relative flex flex-col justify-between shadow-xl shadow-amber-950/20">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-amber-950 text-amber-300 border border-amber-500/30">
-                    TOP RECOMMENDATION #1
-                  </span>
-                  <span className="text-xs font-bold text-emerald-400">100% Free Forever</span>
-                </div>
-                <h3 className="text-lg font-bold text-white">Google Cloud Firebase (Firestore)</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Google&apos;s generous Spark Tier provides real-time multi-device sync, meaning when a student updates their T-shirt size or proposes an event, everyone&apos;s screen updates instantly with zero page reload.
-                </p>
-
-                <div className="space-y-2 pt-2 border-t border-white/10 text-xs font-mono">
-                  <div className="flex justify-between text-slate-300">
-                    <span>Free Storage:</span>
-                    <strong className="text-white">1 GB (Plenty for ~5,000 students)</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Daily Free Reads:</span>
-                    <strong className="text-emerald-400">50,000 reads / day</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Daily Free Writes:</span>
-                    <strong className="text-emerald-400">20,000 writes / day</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Credit Card Req:</span>
-                    <strong className="text-emerald-400">NO Credit Card Required</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>School Login:</span>
-                    <strong className="text-cyan-300">Direct Google/PCSS Auth</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/20 text-[11px] text-amber-200">
-                <strong>How to enable:</strong> Just tell the assistant: <em>&quot;Set up Firebase for team roster storage&quot;</em> and it will immediately configure persistent cloud Firestore tables!
-              </div>
-            </div>
-
-            {/* Recommendation 2: Supabase */}
-            <div className="p-6 rounded-2xl bg-slate-950 border border-white/10 space-y-4 flex flex-col justify-between">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-slate-900 text-slate-300 border border-white/10">
-                    OPTION #2
-                  </span>
-                  <span className="text-xs font-bold text-emerald-400">Free Tier</span>
-                </div>
-                <h3 className="text-lg font-bold text-white">Supabase (PostgreSQL)</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  An open-source PostgreSQL database with instant RESTful APIs and table views that look like an online spreadsheet.
-                </p>
-
-                <div className="space-y-2 pt-2 border-t border-white/10 text-xs font-mono">
-                  <div className="flex justify-between text-slate-300">
-                    <span>Free Storage:</span>
-                    <strong className="text-white">500 MB relational database</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Row Level Security:</span>
-                    <strong className="text-emerald-400">Included</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Best For:</span>
-                    <strong className="text-white">Relational SQL queries</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-slate-400">
-                Ideal if the student software team wants to practice SQL queries and relational table joins.
-              </div>
-            </div>
-
-            {/* Recommendation 3: Google Sheets API / AppSheet */}
-            <div className="p-6 rounded-2xl bg-slate-950 border border-white/10 space-y-4 flex flex-col justify-between">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-slate-900 text-slate-300 border border-white/10">
-                    OPTION #3
-                  </span>
-                  <span className="text-xs font-bold text-emerald-400">Google Drive Native</span>
-                </div>
-                <h3 className="text-lg font-bold text-white">Google Sheets as Database</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Use the Google Sheets spreadsheet directly via Google Apps Script or Sheety API. Teachers and advisors can view and edit rows directly in Google Drive.
-                </p>
-
-                <div className="space-y-2 pt-2 border-t border-white/10 text-xs font-mono">
-                  <div className="flex justify-between text-slate-300">
-                    <span>Accessibility:</span>
-                    <strong className="text-white">Native Google Sheets UI</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Advisor Access:</span>
-                    <strong className="text-cyan-300">Zero tech barrier</strong>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Cost:</span>
-                    <strong className="text-emerald-400">$0 via Google Workspace</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-slate-400">
-                Perfect if club advisors prefer seeing real-time updates directly in their standard Google Drive spreadsheet.
-              </div>
-            </div>
-          </div>
-
-          {/* Current Local Persistence Status Banner */}
-          <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0" />
-              <div>
-                <div className="font-bold text-xs text-white">
-                  Local Browser Persistence Is Active Right Now
-                </div>
-                <div className="text-[11px] text-slate-400">
-                  Any students you add, t-shirts you edit, or proposals you submit are automatically saved to your browser&apos;s local storage.
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={handleExportCsv}
-                className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export CSV Backup</span>
-              </button>
-            </div>
           </div>
         </div>
       )}

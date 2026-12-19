@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "title": "Robot Engineering | PCSS II Robotics",
-      "description": "Explore the decisions behind competition robot design: movement, mechanisms, and sensing."
+      "description": "Practice the engineering questions behind robot movement, mechanisms, and sensing, then try a motion model in the learning lab."
     }
   },
   "content": [
@@ -86,7 +86,19 @@
       "type": "InsetNote",
       "props": {
         "id": "InsetNote-robots",
-        "text": "Robot profiles can be added when photos, build notes, and specifications are ready to publish. The concepts above are a starting point for asking better engineering questions."
+        "text": "Try it with a teammate: choose one game task, sketch two possible solutions, decide what to measure, and test the simpler idea first. Record what changed after the test."
+      }
+    },
+    {
+      "type": "Callout",
+      "props": {
+        "id": "Callout-robots-next",
+        "eyebrow": "Keep experimenting",
+        "title": "What would your drive system do?",
+        "text": "Change forward, sideways, and turning inputs in the learning lab. Compare the wheel speeds before you build or code.",
+        "buttonLabel": "Open the learning lab",
+        "buttonHref": "/research/",
+        "tone": "blue"
       }
     }
   ]

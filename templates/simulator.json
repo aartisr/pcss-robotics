@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "title": "Autonomous Robotics Simulator | PCSS II Robotics",
-      "description": "Try an interactive robotics simulator for path planning, control tuning, and odometry concepts from PCSS II Robotics."
+      "description": "Compare direct and waypoint routes in a simple interactive path-planning model. Learn what the model leaves out before testing on a robot."
     }
   },
   "content": [
@@ -10,9 +10,10 @@
       "type": "SectionIntro",
       "props": {
         "id": "SectionIntro-11",
-        "eyebrow": "Practice",
-        "title": "Autonomous simulator",
-        "description": "Explore autonomous movement through hands-on controls."
+        "eyebrow": "Interactive path lab",
+        "title": "Plan a robot’s route",
+        "description": "Choose a route, play the animation, and compare how waypoints change the path. Then consider the sensors and control needed to repeat it on a real field.",
+        "level": "h1"
       }
     },
     {
@@ -20,6 +21,18 @@
       "props": {
         "id": "Feature-12",
         "feature": "simulator"
+      }
+    },
+    {
+      "type": "Callout",
+      "props": {
+        "id": "Callout-simulator-next",
+        "eyebrow": "Connect the ideas",
+        "title": "How would the wheels follow that path?",
+        "text": "Explore how forward, sideways, and turning motion translate to four wheel speeds in our mecanum drive learning lab.",
+        "buttonLabel": "Explore wheel motion",
+        "buttonHref": "/research/",
+        "tone": "blue"
       }
     }
   ]

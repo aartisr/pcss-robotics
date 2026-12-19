@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "title": "Team | PCSS II Robotics",
-      "description": "Meet the PCSS II Robotics students and explore their projects and activities at Pioneer Charter School of Science II."
+      "description": "Meet the students and mentors of PCSS II Robotics and learn how to ask the school about joining the team."
     }
   },
   "content": [
@@ -10,9 +10,10 @@
       "type": "SectionIntro",
       "props": {
         "id": "SectionIntro-13",
-        "eyebrow": "Our people",
-        "title": "Meet the team",
-        "description": "Learn about the students and mentors behind the work."
+        "eyebrow": "Students and mentors",
+        "title": "Meet the people behind the robot",
+        "description": "Robotics takes builders, programmers, designers, communicators, and people willing to learn. Explore the team and the work they care about.",
+        "level": "h1"
       }
     },
     {
@@ -224,6 +225,18 @@
             "tshirtSize": "XL"
           }
         ]
+      }
+    },
+    {
+      "type": "Callout",
+      "props": {
+        "id": "Callout-team-join",
+        "eyebrow": "Interested in joining?",
+        "title": "Bring your curiosity.",
+        "text": "Ask Pioneer Charter School of Science II about current team opportunities, meeting information, and how to get started.",
+        "buttonLabel": "Contact the school",
+        "buttonHref": "https://saugus.pioneercss.org/apps/contact/",
+        "tone": "blue"
       }
     }
   ]

@@ -139,8 +139,8 @@ export function OutreachSection() {
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
       <header className="max-w-3xl">
         <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[.24em] text-lime-300"><Gamepad2 className="h-4 w-4" aria-hidden="true" />Jams & community events</p>
-        <h1 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-5xl">Ideas become real when we build together.</h1>
-        <p className="mt-5 text-base leading-relaxed text-slate-300">From game jams to student-led hackathons, PCSS II Robotics creates space to learn by making. Explore what’s next and the events that brought us here.</p>
+        <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">Explore our events.</h2>
+        <p className="mt-4 text-base leading-relaxed text-slate-300">Find current event details when a jam is scheduled, and explore what students have built together before.</p>
       </header>
 
       <FeaturedEvent event={featured} />

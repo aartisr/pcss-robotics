@@ -10,9 +10,10 @@
       "type": "SectionIntro",
       "props": {
         "id": "SectionIntro-9",
-        "eyebrow": "Learning lab",
-        "title": "Research in motion",
-        "description": "Change the inputs and see the physics respond."
+        "eyebrow": "Interactive learning lab",
+        "title": "Explore mecanum drive motion",
+        "description": "Choose a robot motion and see the estimated speed of each wheel. Change one input at a time, then think about what you would need to test on real hardware.",
+        "level": "h1"
       }
     },
     {
@@ -20,6 +21,18 @@
       "props": {
         "id": "Feature-10",
         "feature": "research"
+      }
+    },
+    {
+      "type": "Callout",
+      "props": {
+        "id": "Callout-research-next",
+        "eyebrow": "Next experiment",
+        "title": "A path needs more than wheel speeds.",
+        "text": "Use the autonomous simulator to compare a direct route with one that avoids an obstacle. Then ask how a real robot would know where it is.",
+        "buttonLabel": "Try path planning",
+        "buttonHref": "/simulator/",
+        "tone": "blue"
       }
     }
   ]
