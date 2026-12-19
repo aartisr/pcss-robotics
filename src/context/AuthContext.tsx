@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { claimAutoSsoAttempt, clearLocalSignOut, localSignOutActive, markLocalSignOut } from './autoSso';
+import { AuthCheckOverlay } from '../components/AuthCheckOverlay';
 
 type AuthState = { status: 'loading' | 'ready' | 'error'; configured: boolean; authenticated: boolean; canEdit: boolean; broker: boolean; role: 'editor' | 'member' | null; user: { name?: string; email?: string } | null };
 type AuthContextValue = AuthState & { signIn: (returnTo?: string) => void; signOut: () => Promise<boolean>; useAnotherAccount: (returnTo?: string) => void; refresh: () => Promise<void> };
@@ -8,17 +9,25 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>(initial);
+  const [authRedirectPending, setAuthRedirectPending] = useState(false);
+  const redirecting = useRef(false);
+  const refreshVersion = useRef(0);
   const refresh = useCallback(async () => {
+    const version = ++refreshVersion.current;
+    setState(current => ({ ...current, status: 'loading' }));
+    setAuthRedirectPending(false);
     try {
-      const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+      const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(8_000) });
       if (!response.ok) throw new Error('Authentication service unavailable');
       const result = await response.json();
+      if (version !== refreshVersion.current) return;
       if (result.authenticated === true) { try { clearLocalSignOut(window.localStorage); } catch { /* Memory fallback remains available. */ } }
       setState({ status: 'ready', configured: result.configured === true, authenticated: result.authenticated === true, canEdit: result.canEdit === true, broker: result.broker === true, role: result.role === 'editor' ? 'editor' : result.authenticated ? 'member' : null, user: result.user ?? null });
-    } catch { setState({ ...initial, status: 'error' }); }
+    } catch { if (version === refreshVersion.current) setState({ ...initial, status: 'error' }); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   useLayoutEffect(() => {
+    if (redirecting.current) return;
     if (state.status !== 'ready' || !state.configured || !state.broker || window.location.pathname.startsWith('/admin')) return;
     const current = new URL(window.location.href);
     if (current.searchParams.has('auth')) return;
@@ -31,12 +40,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.history.replaceState(window.history.state, '', current.pathname + current.search + current.hash);
     }
     const returnTo = current.pathname + current.search + current.hash;
-    window.location.assign(`/api/auth/start?silent=1&returnTo=${encodeURIComponent(returnTo)}`);
+    redirecting.current = true;
+    setAuthRedirectPending(true);
+    try { window.location.assign(`/api/auth/start?silent=1&returnTo=${encodeURIComponent(returnTo)}`); }
+    catch { redirecting.current = false; setAuthRedirectPending(false); }
   }, [state.status, state.configured, state.broker, state.authenticated]);
-  const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } window.location.assign(`/api/auth/start?returnTo=${encodeURIComponent(returnTo)}`); }, []);
-  const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } window.location.assign(`/api/auth/start?chooseAccount=1&returnTo=${encodeURIComponent(returnTo)}`); }, []);
+  const blocked = state.status === 'loading' || authRedirectPending;
+  useLayoutEffect(() => {
+    if (!blocked) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [blocked]);
+  useLayoutEffect(() => {
+    if (!blocked) return;
+    const stopSiteShortcuts = (event: KeyboardEvent) => event.stopImmediatePropagation();
+    window.addEventListener('keydown', stopSiteShortcuts, true);
+    window.addEventListener('keyup', stopSiteShortcuts, true);
+    return () => {
+      window.removeEventListener('keydown', stopSiteShortcuts, true);
+      window.removeEventListener('keyup', stopSiteShortcuts, true);
+    };
+  }, [blocked]);
+  const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } setAuthRedirectPending(true); try { window.location.assign(`/api/auth/start?returnTo=${encodeURIComponent(returnTo)}`); } catch { setAuthRedirectPending(false); } }, []);
+  const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } setAuthRedirectPending(true); try { window.location.assign(`/api/auth/start?chooseAccount=1&returnTo=${encodeURIComponent(returnTo)}`); } catch { setAuthRedirectPending(false); } }, []);
   const signOut = useCallback(async () => { try { const response = await fetch('/api/auth/logout', { method: 'POST', headers: { Origin: window.location.origin }, credentials: 'same-origin' }); if (!response.ok) return false; try { markLocalSignOut(window.localStorage); } catch { /* Memory fallback prevents immediate sign-in. */ } await refresh(); return true; } catch { return false; } }, [refresh]);
-  return <AuthContext.Provider value={{ ...state, signIn, signOut, useAnotherAccount, refresh }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...state, signIn, signOut, useAnotherAccount, refresh }}>
+    <div inert={blocked} aria-busy={blocked} className={blocked ? 'pointer-events-none select-none' : undefined}>{children}</div>
+    {blocked && <AuthCheckOverlay phase={authRedirectPending ? 'broker' : 'session'} />}
+    <span className="sr-only" role="status" aria-live="polite">{!blocked && state.status === 'ready' ? 'School sign-in check complete.' : !blocked && state.status === 'error' ? 'School sign-in could not be checked. Public pages are available.' : ''}</span>
+  </AuthContext.Provider>;
 }
 
 export function useAuth() {

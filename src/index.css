@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+.auth-check-backdrop {
+  background: rgba(3, 10, 24, 0.76);
+  backdrop-filter: blur(6px);
+}
+
+.auth-check-panel {
+  animation: auth-check-reveal 180ms ease-out 250ms both;
+}
+
+.auth-check-orbit {
+  border: 3px solid rgba(125, 211, 252, 0.22);
+  border-top-color: #7dd3fc;
+  border-right-color: #fbbf24;
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.14);
+  animation: auth-check-spin 1s linear infinite;
+}
+
+.auth-check-core {
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.8);
+}
+
+@keyframes auth-check-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes auth-check-reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-check-panel, .auth-check-orbit { animation: none; }
+}
+
 :root {
   --pcss-navy-darkest: #050d1a;
   --pcss-navy-bg: #071326;
