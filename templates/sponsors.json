@@ -2,7 +2,7 @@
   "root": {
     "props": {
       "title": "Support PCSS II Robotics | Sponsorship Information",
-      "description": "Sponsor PCSS II Robotics through equipment, student event support, or mentorship. Learn about the club’s nonprofit status and request current tax documents from the school."
+      "description": "Learn how to support PCSS II Robotics with materials, mentorship, or event help, and how to confirm current school contribution details."
     }
   },
   "content": [
@@ -10,9 +10,10 @@
       "type": "SectionIntro",
       "props": {
         "id": "SectionIntro-19",
-        "eyebrow": "Support the team",
-        "title": "Sponsorship",
-        "description": "Help students build, learn, and share."
+        "eyebrow": "Support student engineering",
+        "title": "Help students turn ideas into working robots",
+        "description": "Support can take the form of materials, professional guidance, or help with events. Explore the opportunities, then contact the school to confirm current needs and contribution details.",
+        "level": "h1"
       }
     },
     {

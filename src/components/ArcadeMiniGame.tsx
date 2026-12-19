@@ -784,10 +784,10 @@ export const ArcadeMiniGame: React.FC = () => {
               <Gamepad2 className="w-3.5 h-3.5 text-purple-400" />
               <span>Robotics arcade</span>
             </div>
-            <h1 className="flex flex-wrap items-center gap-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h2 className="flex flex-wrap items-center gap-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               <span>Robot driving game</span>
               {arenaWebSocketUrl && <span className="text-xs px-2.5 py-1 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-800/40 font-mono font-normal">Live Online</span>}
-            </h1>
+            </h2>
             <p className="text-sm text-slate-400 max-w-2xl leading-relaxed">
               Start a match, drive with a friend, collect game pieces, and score in your team’s basket.
             </p>

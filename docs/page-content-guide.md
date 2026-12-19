@@ -1,0 +1,26 @@
+# Robotics site page guide
+
+The site serves four groups: students exploring robotics, current team members, families looking for events, and people who may support the team. Each page should answer one useful question and offer a clear next step.
+
+| Page | Main question | Next step |
+| --- | --- | --- |
+| Home | What does this club do, and where should I start? | Explore engineering, ask about joining, or see events. |
+| Robot engineering | How do teams reason about movement, mechanisms, and sensing? | Try a small design exercise, then open the learning lab. |
+| Learning lab | How do desired motions affect mecanum wheel speeds? | Change one input at a time, then compare with path planning. |
+| Autonomous simulator | How do waypoints change a route? | Compare routes, then explore the wheel motion behind them. |
+| Team | Who contributes, and how can I ask to join? | Explore the roster and contact the school. The roster requires sign-in. |
+| Jams & events | What is happening, when, where, and how can I participate? | Open the current event details or contact the school about a future collaboration. |
+| Arcade | Can I explore robot driving in a playful way? | Play a round, then explore real robot design questions. |
+| Sponsorship | What help is useful, and how do I begin? | Contact the school to confirm current needs and contribution details. |
+
+## Editing guidelines
+
+- Keep one page heading per page. The heading and short introduction are editable in Puck. Feature modules may have their own section headings.
+- Give each page a concrete action. Link to a relevant page or to the school contact route; avoid vague “learn more” buttons.
+- Present the simulator, calculator, and arcade as learning tools. Do not imply they show measurements from a team robot or predict competition performance.
+- Publish dates, locations, registration links, and flyers from the shared event catalog. Check them when an event changes or ends.
+- Add real robot profiles, awards, impact numbers, and sponsor recognition only when the team has approved the underlying facts and media. Do not turn concept examples into claims about a built robot.
+- Confirm financial and tax details with the school before publishing a sponsorship claim. The site directs contributions through the school.
+- Keep student profiles relevant to the team. Review personal details before publishing them to a signed-in audience.
+
+Puck edits the page templates in `templates/`. Interactive feature modules live in `src/components/`; editing a page introduction in Puck does not change the copy inside those modules. In production, the editor API reads templates from the configured GitHub content branch, so deploy the branch containing a template change before expecting that change on the live site.

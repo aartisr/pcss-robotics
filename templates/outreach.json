@@ -10,9 +10,10 @@
       "type": "SectionIntro",
       "props": {
         "id": "SectionIntro-15",
-        "eyebrow": "Community",
-        "title": "Events and outreach",
-        "description": "Discover the ways we build and learn with our community."
+        "eyebrow": "Community and outreach",
+        "title": "Make something together",
+        "description": "Explore upcoming jams, the events we have hosted, and practical ways to prepare. Every event starts with people willing to try an idea.",
+        "level": "h1"
       }
     },
     {
@@ -20,6 +21,18 @@
       "props": {
         "id": "Feature-16",
         "feature": "outreach"
+      }
+    },
+    {
+      "type": "Callout",
+      "props": {
+        "id": "Callout-outreach-contact",
+        "eyebrow": "Build a connection",
+        "title": "Have a robotics event idea?",
+        "text": "Ask the school about a student demo, community workshop, or a way to collaborate on a future event.",
+        "buttonLabel": "Contact the school",
+        "buttonHref": "https://saugus.pioneercss.org/apps/contact/",
+        "tone": "blue"
       }
     }
   ]

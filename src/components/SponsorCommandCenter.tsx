@@ -31,8 +31,8 @@ export function SponsorCommandCenter({ externalOpenW9Modal, onResetExternalW9Mod
     <section className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <header className="max-w-4xl">
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-sky-300"><HeartHandshake className="h-4 w-4" aria-hidden="true" />Partner with students</p>
-        <h1 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-5xl">Give an idea the chance to become real.</h1>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">At PCSS II Robotics, students learn by designing, building, testing, and improving together. A sponsor can put practical resources and experienced people within reach of that work.</p>
+        <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">Start a partnership.</h2>
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300">Ask the school about current team needs and how your organization can help.</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <a href={SCHOOL_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"><Mail className="h-4 w-4" aria-hidden="true" />Start a sponsorship conversation <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>
           <button type="button" onClick={() => setShowDocuments(true)} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"><FileText className="h-4 w-4" aria-hidden="true" />Nonprofit documentation</button>
