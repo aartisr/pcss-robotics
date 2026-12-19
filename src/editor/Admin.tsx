@@ -7,6 +7,7 @@ import { PAGE_IDS, PAGE_LABELS, editorHref, editorPageFromSearch, pageHref } fro
 import type { NavSection } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { claimEditorSsoAttempt, EDITOR_SSO_ATTEMPT_KEY } from './editorSso';
+import { localSignOutActive } from '../context/autoSso';
 
 const labels = PAGE_LABELS;
 
@@ -50,6 +51,7 @@ export default function Admin() {
       return;
     }
     if (auth.authenticated || !auth.configured || !configured || serviceError || redirectingToSignIn) return;
+    try { if (localSignOutActive(window.localStorage)) return; } catch { return; }
     try {
       if (!claimEditorSsoAttempt(window.sessionStorage)) return;
     } catch { return; }
@@ -108,7 +110,7 @@ export default function Admin() {
       <label className="sr-only sm:not-sr-only sm:text-sm" htmlFor="page-choice">Page</label>
       <select id="page-choice" value={page} onChange={event => { const next = event.target.value as NavSection; if (!dirty || window.confirm('Leave this page? Unpublished changes will be lost.')) setPage(next); }} className="col-span-2 min-h-11 min-w-0 w-full rounded-lg border border-slate-500 bg-slate-900 px-3 text-white sm:w-auto">{PAGE_IDS.map(id => <option key={id} value={id}>{labels[id]}</option>)}</select>
       <a href={pageHref(page)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded-lg border border-slate-500 px-3 text-center text-sm hover:bg-slate-800">View page ↗</a>
-      <button type="button" onClick={async () => { if (dirty && !window.confirm('Sign out? Unpublished changes will be lost.')) return; if (await auth.signOut()) setAuthenticated(false); else setMessage('Sign-out failed. Please try again.'); }} className="min-h-11 rounded-lg border border-slate-500 px-3 text-sm hover:bg-slate-800">Sign out</button>
+      <button type="button" onClick={async () => { if (dirty && !window.confirm('Sign out of Robotics? Unpublished changes will be lost.')) return; if (await auth.signOut()) setAuthenticated(false); else setMessage('Sign-out failed. Please try again.'); }} className="min-h-11 rounded-lg border border-slate-500 px-3 text-sm hover:bg-slate-800">Sign out of Robotics</button>
     </header>
     {missingPublishConfig.length > 0 && <p role="alert" className="shrink-0 border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Publishing is unavailable: set {missingPublishConfig.join(' and ')} in Vercel Project Settings → Environment Variables, then redeploy. Your edits will not be saved until this is configured.</p>}
     {message && <p role="status" className="shrink-0 border-b border-sky-200 bg-sky-50 px-4 py-2 text-sm text-slate-900">{message}</p>}

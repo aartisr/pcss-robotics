@@ -43,7 +43,7 @@ test('header account menu identifies the user and provides clear account actions
     assert.equal(switched, 1);
 
     await act(async () => trigger.click());
-    const signOutButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'Sign out');
+    const signOutButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'Sign out of Robotics');
     assert.ok(signOutButton);
     await act(async () => signOutButton.click());
     assert.equal(signedOut, 1);

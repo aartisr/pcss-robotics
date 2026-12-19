@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
-import { claimAutoSsoAttempt } from './autoSso';
+import { claimAutoSsoAttempt, clearLocalSignOut, localSignOutActive, markLocalSignOut } from './autoSso';
 
 type AuthState = { status: 'loading' | 'ready' | 'error'; configured: boolean; authenticated: boolean; canEdit: boolean; broker: boolean; role: 'editor' | 'member' | null; user: { name?: string; email?: string } | null };
 type AuthContextValue = AuthState & { signIn: (returnTo?: string) => void; signOut: () => Promise<boolean>; useAnotherAccount: (returnTo?: string) => void; refresh: () => Promise<void> };
@@ -13,6 +13,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw new Error('Authentication service unavailable');
       const result = await response.json();
+      if (result.authenticated === true) { try { clearLocalSignOut(window.localStorage); } catch { /* Memory fallback remains available. */ } }
       setState({ status: 'ready', configured: result.configured === true, authenticated: result.authenticated === true, canEdit: result.canEdit === true, broker: result.broker === true, role: result.role === 'editor' ? 'editor' : result.authenticated ? 'member' : null, user: result.user ?? null });
     } catch { setState({ ...initial, status: 'error' }); }
   }, []);
@@ -23,6 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (current.searchParams.has('auth')) return;
     const force = current.searchParams.get('sso') === '1';
     if (state.authenticated && !force) return;
+    if (!force) { try { if (localSignOutActive(window.localStorage)) return; } catch { return; } }
     try { if (!claimAutoSsoAttempt(window.sessionStorage, force)) return; } catch { return; }
     if (force) {
       current.searchParams.delete('sso');
@@ -31,9 +33,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const returnTo = current.pathname + current.search + current.hash;
     window.location.assign(`/api/auth/start?silent=1&returnTo=${encodeURIComponent(returnTo)}`);
   }, [state.status, state.configured, state.broker, state.authenticated]);
-  const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => { window.location.assign(`/api/auth/start?returnTo=${encodeURIComponent(returnTo)}`); }, []);
-  const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => { window.location.assign(`/api/auth/start?chooseAccount=1&returnTo=${encodeURIComponent(returnTo)}`); }, []);
-  const signOut = useCallback(async () => { try { const response = await fetch('/api/auth/logout', { method: 'POST', headers: { Origin: window.location.origin }, credentials: 'same-origin' }); if (!response.ok) return false; const result = await response.json(); if (result.logoutUrl) { window.location.assign(result.logoutUrl); return true; } await refresh(); return true; } catch { return false; } }, [refresh]);
+  const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } window.location.assign(`/api/auth/start?returnTo=${encodeURIComponent(returnTo)}`); }, []);
+  const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => { try { clearLocalSignOut(window.localStorage); } catch { /* Continue with explicit sign-in. */ } window.location.assign(`/api/auth/start?chooseAccount=1&returnTo=${encodeURIComponent(returnTo)}`); }, []);
+  const signOut = useCallback(async () => { try { const response = await fetch('/api/auth/logout', { method: 'POST', headers: { Origin: window.location.origin }, credentials: 'same-origin' }); if (!response.ok) return false; try { markLocalSignOut(window.localStorage); } catch { /* Memory fallback prevents immediate sign-in. */ } await refresh(); return true; } catch { return false; } }, [refresh]);
   return <AuthContext.Provider value={{ ...state, signIn, signOut, useAnotherAccount, refresh }}>{children}</AuthContext.Provider>;
 }
 
