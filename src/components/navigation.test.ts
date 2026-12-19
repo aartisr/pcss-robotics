@@ -19,7 +19,8 @@ test('compact navigation opens a focused scrollable menu and closes by keyboard 
     await act(async () => root.render(React.createElement(Navigation, {
       activeSection: 'home', onNavigate: section => destinations.push(section),
       onOpenStudentModal: () => {}, onOpenCommandPalette: () => {},
-      isAuthenticated: false, onSignIn: () => {}
+      isAuthenticated: false, user: null, canEdit: false,
+      onSignIn: () => {}, onSwitchAccount: () => {}, onSignOut: async () => true
     })));
     const menuButton = container.querySelector<HTMLButtonElement>('button[aria-label="Open navigation menu"]');
     assert.ok(menuButton);
@@ -41,6 +42,17 @@ test('compact navigation opens a focused scrollable menu and closes by keyboard 
     await act(async () => home.click());
     assert.deepEqual(destinations, ['home']);
     assert.equal(container.querySelector('[role="dialog"]'), null);
+
+    await act(async () => root.render(React.createElement(Navigation, {
+      activeSection: 'home', onNavigate: section => destinations.push(section),
+      onOpenStudentModal: () => {}, onOpenCommandPalette: () => {},
+      isAuthenticated: true, user: { name: 'Aarti Ravikumar', email: 'aarti@pioneercss.org' }, canEdit: true,
+      onSignIn: () => {}, onSwitchAccount: () => {}, onSignOut: async () => true
+    })));
+    const accountButtons = container.querySelectorAll<HTMLButtonElement>('button[aria-label^="Account:"]');
+    assert.equal(accountButtons.length, 2);
+    assert.match(accountButtons[1].textContent ?? '', /Aarti Ravikumar/);
+    assert.match(accountButtons[1].textContent ?? '', /aarti@pioneercss\.org/);
   } finally {
     await act(async () => root.unmount());
     container.remove();
