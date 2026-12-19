@@ -7,14 +7,14 @@ This site uses `pcssclubs-auth` as its OpenID Connect (OIDC) issuer. The browser
 | | Localhost | Production example |
 | --- | --- | --- |
 | Broker issuer | `http://localhost:4000` | `https://auth.pcssclubs.org` |
-| Robotics origin | `http://localhost:3010` | `https://www.pcssiirobotics.org` |
+| Robotics origin | `http://localhost:3010` | `https://pcssii.robotics.pcssclubs.org` |
 | Broker client ID | `robotics-3010` memory fixture, or a dedicated `robotics-local` client | Dedicated `robotics-prod` client |
-| Robotics callback registered with broker | `http://localhost:3010/api/auth/callback` | `https://www.pcssiirobotics.org/api/auth/callback` |
-| Robotics logout return registered with broker | `http://localhost:3010/` | `https://www.pcssiirobotics.org/` |
+| Robotics callback registered with broker | `http://localhost:3010/api/auth/callback` | `https://pcssii.robotics.pcssclubs.org/api/auth/callback` |
+| Robotics logout return registered with broker | `http://localhost:3010/` | `https://pcssii.robotics.pcssclubs.org/` |
 | Broker callback registered with school provider | `http://localhost:4000/callback` | `https://auth.pcssclubs.org/callback` |
 | Where Robotics settings live | Ignored `.env.local` | Hosting provider's server-side Production variables |
 
-The production host matches the site's canonical domain. Confirm that DNS and the Vercel project's domain match before registering the client. A local client ID, secret, or session secret must never be copied to production.
+The production host is the deployed Robotics domain. Confirm that DNS and the Vercel project's domain match before registering the client. A local client ID, secret, or session secret must never be copied to production.
 
 ## Access model
 
@@ -84,13 +84,13 @@ The site also has unrelated `GEMINI_API_KEY`, `APP_URL`, optional analytics/arca
 
 ## Production and staging
 
-Choose a fixed HTTPS host for each deployment. The production example below uses the site's canonical host, `https://www.pcssiirobotics.org`; confirm the actual DNS and deployment host before provisioning. Register exact URIs, including scheme and trailing slash:
+Choose a fixed HTTPS host for each deployment. The production example below uses the deployed host, `https://pcssii.robotics.pcssclubs.org`; confirm the actual DNS and deployment host before provisioning. Register exact URIs, including scheme and trailing slash:
 
 ```text
 Broker issuer:  https://auth.pcssclubs.org
-Robotics origin: https://www.pcssiirobotics.org
-Callback:        https://www.pcssiirobotics.org/api/auth/callback
-Logout return:   https://www.pcssiirobotics.org/
+Robotics origin: https://pcssii.robotics.pcssclubs.org
+Callback:        https://pcssii.robotics.pcssclubs.org/api/auth/callback
+Logout return:   https://pcssii.robotics.pcssclubs.org/
 ```
 
 Configure the broker's production PostgreSQL database, apply migrations, and register the Robotics client from the **broker repository** with its production environment loaded:
@@ -100,8 +100,8 @@ npm run db:migrate
 npm run client:provision -- \
   --client-id robotics-prod \
   --display-name "PCSS II Robotics production" \
-  --redirect-uri https://www.pcssiirobotics.org/api/auth/callback \
-  --logout-uri https://www.pcssiirobotics.org/
+  --redirect-uri https://pcssii.robotics.pcssclubs.org/api/auth/callback \
+  --logout-uri https://pcssii.robotics.pcssclubs.org/
 ```
 
 Provision only once per client ID. The command prints the secret once. Put it in the Robotics hosting provider's **Production** server-side environment with these settings:
@@ -111,7 +111,7 @@ OIDC_IDENTITY_SOURCE=broker
 OIDC_ISSUER=https://auth.pcssclubs.org
 OIDC_CLIENT_ID=robotics-prod
 OIDC_CLIENT_SECRET=<secret printed for robotics-prod>
-OIDC_APP_ORIGIN=https://www.pcssiirobotics.org
+OIDC_APP_ORIGIN=https://pcssii.robotics.pcssclubs.org
 OIDC_SESSION_SECRET=<new production-only 32-byte base64url secret>
 OIDC_REQUIRED_EMAIL_DOMAIN=pioneercss.org
 OIDC_ALLOWED_EMAILS=<comma-separated approved editor addresses>
@@ -120,7 +120,7 @@ OIDC_ALLOWED_SUBJECTS=
 
 The ignored [`.env.prod`](../.env.prod) contains these production values and a generated Robotics session secret. It intentionally leaves `OIDC_CLIENT_SECRET` empty until the `robotics-prod` client is provisioned; that secret cannot be inferred from the broker. The editor allowlists are also empty until approved accounts are supplied. `.env.prod` is a reference for copying values into the hosting provider's **server-side Production environment**; the app does not load it automatically. Do not copy the local fixture secret or expose any secret through a `VITE_` variable. `OIDC_CLIENT_AUTH_METHOD=post` selects the broker's supported `client_secret_post` method. Set `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO` separately if editors must publish on Vercel; see [page editor setup](PAGE_EDITOR.md). Staging gets its own fixed host, broker client, client secret, and Robotics session secret.
 
-Redeploy after setting the environment. Check `https://auth.pcssclubs.org/health/ready`, broker discovery, and the broker JWKS endpoint, then open `https://www.pcssiirobotics.org/api/auth/session` before sign-in. It should report `configured: true` and `authenticated: false`. Complete a real browser login from the production Robotics host, verify member and editor permissions, account switching, and logout. A ready broker alone does not prove that the school provider callback or Robotics client registration works.
+Redeploy after setting the environment. Check `https://auth.pcssclubs.org/health/ready`, broker discovery, and the broker JWKS endpoint, then open `https://pcssii.robotics.pcssclubs.org/api/auth/session` before sign-in. It should report `configured: true` and `authenticated: false`. Complete a real browser login from the production Robotics host, verify member and editor permissions, account switching, and logout. A ready broker alone does not prove that the school provider callback or Robotics client registration works.
 
 Existing Robotics sessions from a different issuer will need a new sign-in. Keep broker signing keys and client registration stable during rollout. The application requires HTTPS issuers except local `localhost` or `127.0.0.1` broker development; the app origin may use HTTP only on those local hosts.
 
@@ -139,6 +139,8 @@ The old `POST /api/editor` action `logout` does not clear an OIDC session. Use `
 ## Verification and troubleshooting
 
 Run `npm run lint` and `npm test`. The broker-specific tests cover local issuer validation, member and editor separation, denied email, and logout response. Then exercise a browser flow against the actual broker and upstream provider; unit tests cannot prove client registration or provider callback settings. Check member, editor, unverified/outside account, account switching, and logout. Verify an ordinary member gets 401 from a direct publishing request.
+
+For the deployed site, open `https://pcssii.robotics.pcssclubs.org/api/auth/session` first. If it reports `configured: false`, set all required `OIDC_*` values in **Vercel Production environment variables**, especially the broker client secret, then redeploy; the ignored `.env.prod` is never uploaded. A 503 means the values are present but invalid. If it reports `configured: true`, open `/api/auth/start` and check whether it redirects to the broker. A redirect back with `auth=unavailable` can also mean broker discovery failed, the callback/client registration was rejected, the flow cookie was lost, or the signed-in account failed the verified school email rule. Check the Robotics function logs and broker logs for the matching request. The Robotics production origin must be exactly `https://pcssii.robotics.pcssclubs.org`, and the broker client callback must be exactly `https://pcssii.robotics.pcssclubs.org/api/auth/callback`.
 
 | Symptom | Check |
 | --- | --- |
