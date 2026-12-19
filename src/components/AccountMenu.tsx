@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, LogOut, Pencil, RefreshCw } from 'lucide-react';
+import { ChevronDown, LockKeyhole, LogOut, Pencil, RefreshCw } from 'lucide-react';
 
 type AccountUser = { name?: string; email?: string } | null;
 
@@ -86,7 +86,7 @@ export function AccountMenu({ user, canEdit, onSwitchAccount, onSignOut, mobileF
         <span className="mt-3 inline-flex rounded-full border border-sky-400/25 bg-sky-400/10 px-2.5 py-1 text-[11px] font-semibold text-sky-200">{canEdit ? 'Site editor access' : 'Team access'}</span>
       </div>
       <div className="space-y-1 p-2">
-        {canEdit && <a href="/admin/" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"><Pencil className="size-4 text-sky-300" aria-hidden="true" />Edit site</a>}
+        <a href="/admin/" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300">{canEdit ? <Pencil className="size-4 text-sky-300" aria-hidden="true" /> : <LockKeyhole className="size-4 text-slate-400" aria-hidden="true" />}<span className="min-w-0">Edit site{!canEdit && <span className="block text-[11px] font-normal text-slate-400">Editor access required</span>}</span></a>
         <button type="button" onClick={() => { setOpen(false); onSwitchAccount(); }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"><RefreshCw className="size-4 text-sky-300" aria-hidden="true" />Use another account</button>
         <button type="button" disabled={signingOut} onClick={() => { void signOut(); }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:opacity-60"><LogOut className="size-4 text-sky-300" aria-hidden="true" />{signingOut ? 'Signing out…' : 'Sign out'}</button>
         {signOutError && <p role="alert" className="px-3 pb-2 text-xs text-amber-200">Sign out did not complete. Please try again.</p>}

@@ -42,14 +42,19 @@ test('token exchange uses the registered callback even if hosting adds a trailin
 });
 
 test('broker member and editor sessions require verified school email without an hd claim', () => {
-  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
-  Object.assign(process.env, settings);
+  const previous = Object.fromEntries([...Object.keys(settings), 'OIDC_ALLOWED_SUBJECTS', 'OIDC_EDIT_POLICY'].map(key => [key, process.env[key]]));
+  Object.assign(process.env, { ...settings, OIDC_ALLOWED_SUBJECTS: 'member@pioneercss.org', OIDC_EDIT_POLICY: 'authenticated' });
   try {
     const state = (email: string, verified: boolean) => authState(new Request('http://localhost:3010/api/editor', { headers: { cookie: session(email, verified) } }));
     assert.deepEqual([state('member@pioneercss.org', true).authenticated, state('member@pioneercss.org', true).canEdit], [true, false]);
     assert.deepEqual([state('editor@pioneercss.org', true).authenticated, state('editor@pioneercss.org', true).canEdit], [true, true]);
+    assert.equal(state('EDITOR@PIONEERCSS.ORG', true).canEdit, true);
+    process.env.OIDC_ALLOWED_EMAILS = ' "EDITOR@PIONEERCSS.ORG" ';
+    assert.equal(state('editor@pioneercss.org', true).canEdit, true);
     assert.equal(state('editor@other.org', true).authenticated, false);
     assert.equal(state('editor@pioneercss.org', false).authenticated, false);
+    process.env.OIDC_ALLOWED_EMAILS = '';
+    assert.equal(state('editor@pioneercss.org', true).canEdit, false);
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
 });
 

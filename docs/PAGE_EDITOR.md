@@ -6,7 +6,7 @@ Templates live in [`templates/`](../templates/), one JSON file per route. The ed
 
 ## Configuration
 
-Configure the broker OIDC client and add approved editor accounts to `OIDC_ALLOWED_EMAILS` or `OIDC_ALLOWED_SUBJECTS`. School membership alone permits Team access, not publishing. See [central authentication](OIDC_AUTH.md) and [`.env.example`](../.env.example). `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` are obsolete and are not read by the current editor.
+Configure the broker OIDC client and add approved, verified school email addresses to `OIDC_ALLOWED_EMAILS`. This is the only setting that grants Puck editor and publishing access. School membership alone permits Team access, not publishing. Set the variable in Vercel's **Production** environment and redeploy; the local `.env.prod` file is ignored by Vercel. The signed-in email appears in the site's account menu and in `/api/auth/session`. See [central authentication](OIDC_AUTH.md) and [`.env.example`](../.env.example). `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` are obsolete and are not read by the current editor.
 
 Local development writes published pages to `templates/*.json`. Commit those changes as usual.
 

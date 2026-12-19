@@ -3,10 +3,10 @@ import * as oidc from 'openid-client';
 
 type Identity = { sub: string; issuer: string; name?: string; email?: string; emailVerified?: boolean; hostedDomain?: string; exp: number };
 type Flow = { verifier: string; state: string; nonce: string; returnTo: string; exp: number };
-type AuthConfig = { issuer: string; clientId: string; clientSecret: string; clientAuthMethod: 'post' | 'basic'; identitySource: 'broker' | 'direct'; origin: string; key: Buffer; allowedSubjects: string[]; allowedEmails: string[]; requiredHostedDomain?: string; requiredEmailDomain?: string; allowAllEditors: boolean };
+type AuthConfig = { issuer: string; clientId: string; clientSecret: string; clientAuthMethod: 'post' | 'basic'; identitySource: 'broker' | 'direct'; origin: string; key: Buffer; allowedEmails: string[]; requiredHostedDomain?: string; requiredEmailDomain?: string };
 const SESSION_SECONDS = 8 * 60 * 60;
 const FLOW_SECONDS = 5 * 60;
-const list = (value?: string) => value?.split(',').map(item => item.trim()).filter(Boolean) ?? [];
+const list = (value?: string) => value?.split(',').map(item => item.trim().replace(/^["']|["']$/g, '')).filter(Boolean) ?? [];
 const issuerName = (value: string) => value.replace(/\/$/, '');
 
 export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig | null {
@@ -24,7 +24,7 @@ export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig 
   const requiredEmailDomain = env.OIDC_REQUIRED_EMAIL_DOMAIN?.trim().toLowerCase() || undefined;
   if (requiredEmailDomain && !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(requiredEmailDomain)) throw new Error('Invalid required email domain.');
   if (identitySource === 'broker' && !requiredEmailDomain) throw new Error('Broker mode requires OIDC_REQUIRED_EMAIL_DOMAIN.');
-  return { issuer: issuerName(issuerUrl.href), clientId: clientId!, clientSecret: clientSecret!, clientAuthMethod, identitySource, origin: originUrl.origin, key, allowedSubjects: list(env.OIDC_ALLOWED_SUBJECTS), allowedEmails: list(env.OIDC_ALLOWED_EMAILS).map(email => email.toLowerCase()), requiredHostedDomain: identitySource === 'direct' ? env.OIDC_REQUIRED_HOSTED_DOMAIN?.trim().toLowerCase() || undefined : undefined, requiredEmailDomain, allowAllEditors: env.OIDC_EDIT_POLICY === 'authenticated' && identitySource !== 'broker' };
+  return { issuer: issuerName(issuerUrl.href), clientId: clientId!, clientSecret: clientSecret!, clientAuthMethod, identitySource, origin: originUrl.origin, key, allowedEmails: list(env.OIDC_ALLOWED_EMAILS).map(email => email.toLowerCase()), requiredHostedDomain: identitySource === 'direct' ? env.OIDC_REQUIRED_HOSTED_DOMAIN?.trim().toLowerCase() || undefined : undefined, requiredEmailDomain };
 }
 
 function seal(value: Identity | Flow, key: Buffer) { const iv = randomBytes(12); const cipher = createCipheriv('aes-256-gcm', key, iv); const body = Buffer.concat([cipher.update(JSON.stringify(value)), cipher.final()]); return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64url'); }
@@ -37,7 +37,7 @@ export function registeredCallbackUrl(incoming: URL, redirectUri: string) { cons
 function json(value: object, status = 200) { return Response.json(value, { status, headers: { 'Cache-Control': 'no-store', Vary: 'Cookie' } }); }
 function permitted(value: Identity, config: AuthConfig) { return (!config.requiredHostedDomain || value.hostedDomain?.toLowerCase() === config.requiredHostedDomain) && (!config.requiredEmailDomain || Boolean(value.emailVerified && value.email?.toLowerCase().endsWith(`@${config.requiredEmailDomain}`))); }
 function identity(request: Request, config: AuthConfig): Identity | null { const value = open<Identity>(cookie(request, cookieName(config, 'session')), config.key); if (!value || issuerName(value.issuer) !== config.issuer || !permitted(value, config)) return null; return value; }
-function editor(identityValue: Identity, config: AuthConfig) { return config.allowAllEditors || config.allowedSubjects.includes(identityValue.sub) || Boolean(identityValue.emailVerified && identityValue.email && config.allowedEmails.includes(identityValue.email.toLowerCase())); }
+function editor(identityValue: Identity, config: AuthConfig) { return Boolean(identityValue.emailVerified && identityValue.email && config.allowedEmails.includes(identityValue.email.toLowerCase())); }
 
 export function authState(request: Request) { const config = getAuthConfig(); if (!config) return { configured: false, authenticated: false, canEdit: false, user: null as { name?: string; email?: string } | null }; const value = identity(request, config); return { configured: true, authenticated: Boolean(value), canEdit: Boolean(value && editor(value, config)), user: value ? { name: value.name, email: value.email } : null }; }
 type AuthFailure = 'config' | 'discovery' | 'authorization' | 'callback_state' | 'callback_error' | 'token_exchange' | 'email_policy';
