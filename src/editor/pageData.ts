@@ -3,8 +3,6 @@ import type { NavSection } from '../types';
 
 const files = import.meta.glob('../../templates/*.json', { eager: true, import: 'default' }) as Record<string, Data>;
 
-export const PAGE_IDS: NavSection[] = ['home', 'robots', 'research', 'simulator', 'team', 'outreach', 'arcade', 'sponsors'];
-
 export function defaultPage(id: NavSection): Data {
   return files[`../../templates/${id}.json`] ?? { root: {}, content: [] };
 }

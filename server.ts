@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 async function startServer() {
   const app = express();
   const server = http.createServer(app);
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3010);
 
   app.use(express.json());
 
@@ -38,7 +38,7 @@ async function startServer() {
 
   wss.on('connection', (ws: WebSocket, req) => {
     // Parse query params: ?room=XYZ&name=ABC&alliance=blue
-    const url = new URL(req.url || '', `http://${req.headers.host || 'localhost:3000'}`);
+    const url = new URL(req.url || '', `http://${req.headers.host || `localhost:${PORT}`}`);
     const roomId = url.searchParams.get('room') || 'prime-arena';
     const rawName = url.searchParams.get('name') || '';
     const allianceParam = (url.searchParams.get('alliance') as Alliance) || 'blue';
