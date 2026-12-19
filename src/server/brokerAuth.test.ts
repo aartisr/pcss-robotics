@@ -96,11 +96,14 @@ test('silent login_required returns to the public page without starting Google s
   Object.assign(process.env, settings);
   try {
     const callback = 'http://localhost:3010/api/auth/callback?error=login_required&state=silent-state';
-    const guest = await authHandler(new Request(callback, { headers: { cookie: silentFlow() } }), 'callback');
+    const roboticsSession = session('editor@pioneercss.org', true);
+    const guest = await authHandler(new Request(callback, { headers: { cookie: `${silentFlow()}; ${roboticsSession}` } }), 'callback');
     assert.equal(guest.status, 302);
     assert.equal(guest.headers.get('location'), 'http://localhost:3010/team/');
-    assert.equal(guest.headers.getSetCookie().length, 2);
-    assert.ok(guest.headers.getSetCookie().every(value => value.includes('Max-Age=0')));
+    assert.equal(guest.headers.getSetCookie().length, 1);
+    assert.match(guest.headers.getSetCookie()[0] ?? '', /pcss-oidc-flow=.*Max-Age=0/);
+    const stillSignedIn = await authHandler(new Request('http://localhost:3010/api/auth/session', { headers: { cookie: roboticsSession } }), 'session');
+    assert.equal((await stillSignedIn.json()).authenticated, true);
     const invalid = await authHandler(new Request(callback, { headers: { cookie: silentFlow('other-state') } }), 'callback');
     assert.equal(invalid.headers.get('location'), 'http://localhost:3010/?auth=unavailable&reason=callback_state');
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }

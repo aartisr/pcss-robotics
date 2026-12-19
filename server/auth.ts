@@ -56,7 +56,6 @@ export async function authHandler(request: Request, action: 'start' | 'callback'
     if (flow.silent && url.searchParams.get('error') === 'login_required') {
       const response = new Response(null, { status: 302, headers: { Location: new URL(flow.returnTo, config.origin).href, 'Cache-Control': 'no-store' } });
       response.headers.append('Set-Cookie', cookieHeader(config, 'flow', '', 0));
-      response.headers.append('Set-Cookie', cookieHeader(config, 'session', '', 0));
       return response;
     }
     return unavailable(request, 'callback_error');
