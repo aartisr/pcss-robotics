@@ -47,6 +47,15 @@ test('header account menu identifies the user and provides clear account actions
     assert.ok(signOutButton);
     await act(async () => signOutButton.click());
     assert.equal(signedOut, 1);
+
+    await act(async () => root.render(React.createElement(AccountMenu, {
+      user: { name: 'Aarti Ravikumar', email: 'aarti@pioneercss.org' },
+      canEdit: false,
+      onSwitchAccount: () => { switched += 1; },
+      onSignOut: async () => true
+    })));
+    if (!container.querySelector('[role="group"]')) await act(async () => trigger.click());
+    assert.match(container.querySelector<HTMLAnchorElement>('a[href="/admin/"]')?.textContent ?? '', /Editor access required/);
   } finally {
     await act(async () => root.unmount());
     container.remove();

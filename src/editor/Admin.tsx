@@ -49,13 +49,13 @@ export default function Admin() {
       try { window.sessionStorage.removeItem(EDITOR_SSO_ATTEMPT_KEY); } catch { /* Storage may be unavailable. */ }
       return;
     }
-    if (!auth.configured || !configured || serviceError || redirectingToSignIn) return;
+    if (auth.authenticated || !auth.configured || !configured || serviceError || redirectingToSignIn) return;
     try {
       if (!claimEditorSsoAttempt(window.sessionStorage)) return;
     } catch { return; }
     setRedirectingToSignIn(true);
     auth.signIn('/admin/');
-  }, [auth.status, auth.configured, auth.canEdit, auth.signIn, authenticated, configured, serviceError, redirectingToSignIn]);
+  }, [auth.status, auth.authenticated, auth.configured, auth.canEdit, auth.signIn, authenticated, configured, serviceError, redirectingToSignIn]);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -87,8 +87,17 @@ export default function Admin() {
     }
   }
 
-  if (authenticated === null || redirectingToSignIn) return <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-200" role="status">{redirectingToSignIn ? 'Checking your school sign-in…' : 'Opening editor…'}</div>;
-  if (!authenticated) return <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white"><section className="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-8 shadow-2xl"><p className="text-sm font-semibold text-sky-300">PCSS II Robotics</p><h1 className="mt-2 text-3xl font-bold">Page editor</h1><p className="mt-3 text-sm leading-relaxed text-slate-300">{auth.authenticated ? `The account ${auth.user?.email ?? 'you selected'} can view Team but is not configured as an editor.` : 'Sign in with an approved OIDC account to edit and publish pages.'}</p><button type="button" onClick={() => auth.authenticated ? auth.useAnotherAccount('/admin/') : auth.signIn('/admin/')} className="mt-6 min-h-12 w-full rounded-xl bg-sky-600 px-4 font-bold hover:bg-sky-500">{auth.authenticated ? 'Use another account' : 'Sign in to edit'}</button>{message && <p role="alert" className="mt-4 text-sm text-amber-300">{message}</p>}{serviceError && <p role="alert" className="mt-4 text-sm text-amber-300">{serviceError}</p>}{!serviceError && !configured && <p role="alert" className="mt-4 text-sm text-slate-400">OIDC sign-in is not configured for this deployment.</p>}</section></main>;
+  if (authenticated === null || auth.status === 'loading' || redirectingToSignIn) return <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-200" role="status">{redirectingToSignIn ? 'Checking your school sign-in…' : 'Opening editor…'}</div>;
+  if (!authenticated) {
+    const editorSessionMismatch = auth.canEdit;
+    const explanation = editorSessionMismatch
+      ? 'Your email is approved, but the editor could not open your session. Please retry.'
+      : auth.authenticated
+        ? `Signed in as ${auth.user?.email ?? 'your school account'}. This email is not on the site's editor list.`
+        : 'Sign in with a school email on the editor list to edit and publish pages.';
+    const action = editorSessionMismatch ? 'Retry editor' : auth.authenticated ? 'Use another account' : 'Sign in to edit';
+    return <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white"><section className="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-8 shadow-2xl"><p className="text-sm font-semibold text-sky-300">PCSS II Robotics</p><h1 className="mt-2 text-3xl font-bold">Page editor</h1><p className="mt-3 text-sm leading-relaxed text-slate-300">{explanation}</p><button type="button" onClick={() => editorSessionMismatch ? window.location.reload() : auth.authenticated ? auth.useAnotherAccount('/admin/') : auth.signIn('/admin/')} className="mt-6 min-h-12 w-full rounded-xl bg-sky-600 px-4 font-bold hover:bg-sky-500">{action}</button>{message && <p role="alert" className="mt-4 text-sm text-amber-300">{message}</p>}{serviceError && <p role="alert" className="mt-4 text-sm text-amber-300">{serviceError}</p>}{!serviceError && !configured && <p role="alert" className="mt-4 text-sm text-slate-400">OIDC sign-in is not configured for this deployment.</p>}</section></main>;
+  }
 
   return <div className="flex h-dvh min-w-0 flex-col bg-white">
     <header className="grid shrink-0 grid-cols-2 items-center gap-2 border-b border-slate-200 bg-slate-950 px-3 py-3 text-white sm:flex sm:flex-wrap sm:px-4">

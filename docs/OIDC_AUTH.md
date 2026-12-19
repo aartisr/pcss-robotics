@@ -22,16 +22,16 @@ The production host is the deployed Robotics domain. Confirm that DNS and the Ve
 | --- | --- | --- |
 | Signed out | Sign-in gate; Team data returns 401 | Denied |
 | Verified `@pioneercss.org` member | Allowed | Denied |
-| Verified member on `OIDC_ALLOWED_EMAILS` or `OIDC_ALLOWED_SUBJECTS` | Allowed | Allowed |
+| Verified member on `OIDC_ALLOWED_EMAILS` | Allowed | Allowed |
 | Outside-domain or unverified account | Denied | Denied |
 
-The broker ID token contains `sub`, optional `name`, and, with the `email` scope, `email` and `email_verified`. It does **not** contain Google's `hd` claim. Robotics checks the verified email domain during callback and whenever it reads a stored session. The editor allowlist is a separate decision. Broker `sub` values differ from Google `sub` values, so migrate subject allowlists deliberately. `OIDC_EDIT_POLICY=authenticated` does not open editing in broker mode.
+The broker ID token contains `sub`, optional `name`, and, with the `email` scope, `email` and `email_verified`. It does **not** contain Google's `hd` claim. Robotics checks the verified email domain during callback and whenever it reads a stored session. Editor access requires an exact, case-insensitive match of the verified email in `OIDC_ALLOWED_EMAILS`; subject IDs and broad edit policies do not grant access.
 
 The active server implementation is [`server/auth.ts`](../server/auth.ts). The four Vercel route handlers live in [`api/auth/`](../api/auth/); Vite mounts the same handler in local development. [`server/editorApi.ts`](../server/editorApi.ts) checks the local session again on Team reads and all publishing requests. Browser state and navigation are in [`src/context/AuthContext.tsx`](../src/context/AuthContext.tsx). The older `src/server/auth.ts` path re-exports the same handler.
 
 ## Local setup: one Robotics site
 
-The checked-in broker memory store includes a **development-only** client with ID `robotics-3010`, secret `local-robotics-3010-secret`, callback `http://localhost:3010/api/auth/callback`, and logout return `http://localhost:3010/`. The ignored [`.env.local`](../.env.local) in this checkout is configured for that fixture and has a separate, generated Robotics session secret. It preserves the other local app settings. It contains no approved editor addresses yet; add real approved addresses to `OIDC_ALLOWED_EMAILS` before testing Puck.
+The checked-in broker memory store includes a **development-only** client with ID `robotics-3010`, secret `local-robotics-3010-secret`, callback `http://localhost:3010/api/auth/callback`, and logout return `http://localhost:3010/`. The ignored [`.env.local`](../.env.local) in this checkout is configured for that fixture and has a separate, generated Robotics session secret. It preserves the other local app settings. Add a verified school email address to `OIDC_ALLOWED_EMAILS` before testing Puck.
 
 1. In `pcssclubs-auth`, set `AUTH_ORIGIN=http://localhost:4000`, `AUTH_STORAGE=memory`, upstream provider credentials, `AUTH_SESSION_SECRET`, and `AUTH_ALLOWED_EMAIL_DOMAINS=pioneercss.org`. The upstream provider must register **the broker callback** `http://localhost:4000/callback`. Start it with `npm run dev`.
 2. Check `http://localhost:4000/health/ready` and `http://localhost:4000/.well-known/openid-configuration`. Discovery must report issuer `http://localhost:4000`.
@@ -70,7 +70,6 @@ Use [`.env.example`](../.env.example) as the template. OIDC values are server-si
 | `OIDC_SESSION_SECRET` | Generated 32-byte base64url value | Fresh value for this site and environment; never copy the broker secret |
 | `OIDC_REQUIRED_EMAIL_DOMAIN` | `pioneercss.org` | Required verified member email domain |
 | `OIDC_ALLOWED_EMAILS` | Empty until editors are approved | Comma-separated verified editor email addresses |
-| `OIDC_ALLOWED_SUBJECTS` | Empty | Optional comma-separated broker subject IDs |
 
 Broker clients use `client_secret_post`; leave `OIDC_CLIENT_AUTH_METHOD` unset. `OIDC_REQUIRED_HOSTED_DOMAIN` applies only to direct-provider mode and does not authorize broker users. The broker's `AUTH_ALLOWED_EMAIL_DOMAINS` adds a boundary at the central service; Robotics still enforces its own member and editor rules.
 
@@ -115,10 +114,9 @@ OIDC_APP_ORIGIN=https://pcssii.robotics.pcssclubs.org
 OIDC_SESSION_SECRET=<new production-only 32-byte base64url secret>
 OIDC_REQUIRED_EMAIL_DOMAIN=pioneercss.org
 OIDC_ALLOWED_EMAILS=<comma-separated approved editor addresses>
-OIDC_ALLOWED_SUBJECTS=
 ```
 
-The ignored [`.env.prod`](../.env.prod) contains these production values and a generated Robotics session secret. It intentionally leaves `OIDC_CLIENT_SECRET` empty until the `robotics-prod` client is provisioned; that secret cannot be inferred from the broker. The editor allowlists are also empty until approved accounts are supplied. `.env.prod` is a reference for copying values into the hosting provider's **server-side Production environment**; the app does not load it automatically. Do not copy the local fixture secret or expose any secret through a `VITE_` variable. `OIDC_CLIENT_AUTH_METHOD=post` selects the broker's supported `client_secret_post` method. Set `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO` separately if editors must publish on Vercel; see [page editor setup](PAGE_EDITOR.md). Staging gets its own fixed host, broker client, client secret, and Robotics session secret.
+The ignored [`.env.prod`](../.env.prod) contains these production values and a generated Robotics session secret. It intentionally leaves `OIDC_CLIENT_SECRET` empty until the `robotics-prod` client is provisioned; that secret cannot be inferred from the broker. Set `OIDC_ALLOWED_EMAILS` to the approved editor addresses in Vercel. `.env.prod` is a reference for copying values into the hosting provider's **server-side Production environment**; the app does not load it automatically. Do not copy the local fixture secret or expose any secret through a `VITE_` variable. `OIDC_CLIENT_AUTH_METHOD=post` selects the broker's supported `client_secret_post` method. Set `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO` separately if editors must publish on Vercel; see [page editor setup](PAGE_EDITOR.md). Staging gets its own fixed host, broker client, client secret, and Robotics session secret.
 
 Redeploy after setting the environment. Check `https://auth.pcssclubs.org/health/ready`, broker discovery, and the broker JWKS endpoint, then open `https://pcssii.robotics.pcssclubs.org/api/auth/session` before sign-in. It should report `configured: true` and `authenticated: false`. Complete a real browser login from the production Robotics host, verify member and editor permissions, account switching, and logout. A ready broker alone does not prove that the school provider callback or Robotics client registration works.
 
