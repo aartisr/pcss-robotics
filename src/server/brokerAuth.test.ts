@@ -58,6 +58,20 @@ test('broker member and editor sessions require verified school email without an
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
 });
 
+test('session diagnostics report only whether the browser sent a session cookie', async () => {
+  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
+  Object.assign(process.env, settings);
+  try {
+    const url = 'http://localhost:3010/api/auth/session?diagnostics=1';
+    const signedOut = await authHandler(new Request(url), 'session');
+    assert.equal((await signedOut.json()).sessionCookiePresent, false);
+    const signedIn = await authHandler(new Request(url, { headers: { cookie: session('editor@pioneercss.org', true) } }), 'session');
+    const result = await signedIn.json();
+    assert.deepEqual([result.sessionCookiePresent, result.authenticated, result.canEdit], [true, true, true]);
+    assert.ok(!JSON.stringify(result).includes('pcss-oidc-session='));
+  } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
+});
+
 test('logout clears local cookies and returns the registered broker logout URL', async () => {
   const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
   Object.assign(process.env, settings);

@@ -128,7 +128,7 @@ The site footer's **Edit site** link opens `/admin/`. That route starts the brok
 
 1. `GET /api/auth/start` creates a five-minute encrypted, HttpOnly flow cookie with PKCE verifier, state, nonce, and a same-site return path. It redirects to broker `/authorize` with `openid profile email`.
 2. Broker signs in through the school provider if needed. Its session can make a second club sign-in seamless, but every club still completes its own authorization code exchange.
-3. `GET /api/auth/callback` checks the flow and state, exchanges the one-time code server-side with `client_secret_post`, and lets `openid-client` validate the signed ID token, issuer, audience, expiry, and nonce. Robotics then applies its verified school email rule and creates an eight-hour encrypted, HttpOnly, host-only session cookie.
+3. `GET /api/auth/callback` checks the flow and state, exchanges the one-time code server-side with `client_secret_post`, and lets `openid-client` validate the signed ID token, issuer, audience, expiry, and nonce. Robotics then applies its verified school email rule and creates an eight-hour encrypted, HttpOnly, host-only session cookie. The callback sends one `Set-Cookie` header for the session; the short-lived flow cookie expires after five minutes.
 4. `GET /api/auth/session` exposes only the local role and basic user display fields. Protected server endpoints read the same cookie and reapply current member and editor policy. Provider tokens and client secrets never reach browser code.
 5. **Use another account** sends `prompt=login` to the broker. `POST /api/auth/logout` requires the site's Origin, clears local session and flow cookies, and returns a broker logout URL. The browser visits that URL so the broker can clear its own cookie. Another club's existing local cookie is unaffected.
 
@@ -145,6 +145,7 @@ After the diagnostic build is deployed, the `reason` query parameter distinguish
 | Symptom | Check |
 | --- | --- |
 | `configured: false` | Required OIDC values are missing from the server runtime; restart after editing local env |
+| `role: null` after a successful callback | Open `/api/auth/session?diagnostics=1` in the same browser. `sessionCookiePresent: false` points to cookie delivery or a different hostname; `true` points to session validation or differing runtime settings. No cookie value is returned. |
 | Sign-in redirects to `/?auth=unavailable` | Broker reachability, discovery, client registration, callback match, and server logs |
 | Broker `invalid_client_or_redirect_uri` | Client ID and exact callback scheme, host, port, and path |
 | Token exchange `invalid_client` | Matching client secret and `client_secret_post` |
