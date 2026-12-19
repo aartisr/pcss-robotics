@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import { authHandler, authState, getAuthConfig, registeredCallbackUrl } from '../../server/auth.js';
+import { claimAutoSsoAttempt } from '../context/autoSso.js';
 
 const secret = Buffer.alloc(32, 9);
 const settings = {
@@ -17,6 +18,22 @@ function session(email: string, verified: boolean) {
   const body = Buffer.concat([cipher.update(JSON.stringify({ sub: email, issuer: settings.OIDC_ISSUER, email, emailVerified: verified, exp: Date.now() + 60_000 })), cipher.final()]);
   return `pcss-oidc-session=${Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64url')}`;
 }
+
+function silentFlow(state = 'silent-state') {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', secret, iv);
+  const body = Buffer.concat([cipher.update(JSON.stringify({ verifier: 'verifier', state, nonce: 'nonce', returnTo: '/team/', silent: true, exp: Date.now() + 60_000 })), cipher.final()]);
+  return `pcss-oidc-flow=${Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64url')}`;
+}
+
+test('automatic SSO attempts once per short window and allows a new portal arrival', () => {
+  const values = new Map<string, string>();
+  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+  assert.equal(claimAutoSsoAttempt(storage, false, 1_000), true);
+  assert.equal(claimAutoSsoAttempt(storage, false, 1_100), false);
+  assert.equal(claimAutoSsoAttempt(storage, true, 1_100), true);
+  assert.equal(claimAutoSsoAttempt(storage, false, 31_200), true);
+});
 
 test('broker configuration permits only local HTTP and requires a school email policy', () => {
   assert.equal(getAuthConfig(settings as NodeJS.ProcessEnv)?.identitySource, 'broker');
@@ -64,11 +81,28 @@ test('session diagnostics report only whether the browser sent a session cookie'
   try {
     const url = 'http://localhost:3010/api/auth/session?diagnostics=1';
     const signedOut = await authHandler(new Request(url), 'session');
-    assert.equal((await signedOut.json()).sessionCookiePresent, false);
+    const signedOutBody = await signedOut.json();
+    assert.equal(signedOutBody.sessionCookiePresent, false);
+    assert.equal(signedOutBody.broker, true);
     const signedIn = await authHandler(new Request(url, { headers: { cookie: session('editor@pioneercss.org', true) } }), 'session');
     const result = await signedIn.json();
     assert.deepEqual([result.sessionCookiePresent, result.authenticated, result.canEdit], [true, true, true]);
     assert.ok(!JSON.stringify(result).includes('pcss-oidc-session='));
+  } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
+});
+
+test('silent login_required returns to the public page without starting Google sign-in', async () => {
+  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
+  Object.assign(process.env, settings);
+  try {
+    const callback = 'http://localhost:3010/api/auth/callback?error=login_required&state=silent-state';
+    const guest = await authHandler(new Request(callback, { headers: { cookie: silentFlow() } }), 'callback');
+    assert.equal(guest.status, 302);
+    assert.equal(guest.headers.get('location'), 'http://localhost:3010/team/');
+    assert.equal(guest.headers.getSetCookie().length, 2);
+    assert.ok(guest.headers.getSetCookie().every(value => value.includes('Max-Age=0')));
+    const invalid = await authHandler(new Request(callback, { headers: { cookie: silentFlow('other-state') } }), 'callback');
+    assert.equal(invalid.headers.get('location'), 'http://localhost:3010/?auth=unavailable&reason=callback_state');
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
 });
 

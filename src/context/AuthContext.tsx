@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { claimAutoSsoAttempt } from './autoSso';
 
-type AuthState = { status: 'loading' | 'ready' | 'error'; configured: boolean; authenticated: boolean; canEdit: boolean; role: 'editor' | 'member' | null; user: { name?: string; email?: string } | null };
+type AuthState = { status: 'loading' | 'ready' | 'error'; configured: boolean; authenticated: boolean; canEdit: boolean; broker: boolean; role: 'editor' | 'member' | null; user: { name?: string; email?: string } | null };
 type AuthContextValue = AuthState & { signIn: (returnTo?: string) => void; signOut: () => Promise<boolean>; useAnotherAccount: (returnTo?: string) => void; refresh: () => Promise<void> };
-const initial: AuthState = { status: 'loading', configured: false, authenticated: false, canEdit: false, role: null, user: null };
+const initial: AuthState = { status: 'loading', configured: false, authenticated: false, canEdit: false, broker: false, role: null, user: null };
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -12,10 +13,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw new Error('Authentication service unavailable');
       const result = await response.json();
-      setState({ status: 'ready', configured: result.configured === true, authenticated: result.authenticated === true, canEdit: result.canEdit === true, role: result.role === 'editor' ? 'editor' : result.authenticated ? 'member' : null, user: result.user ?? null });
+      setState({ status: 'ready', configured: result.configured === true, authenticated: result.authenticated === true, canEdit: result.canEdit === true, broker: result.broker === true, role: result.role === 'editor' ? 'editor' : result.authenticated ? 'member' : null, user: result.user ?? null });
     } catch { setState({ ...initial, status: 'error' }); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+  useLayoutEffect(() => {
+    if (state.status !== 'ready' || !state.configured || !state.broker || window.location.pathname.startsWith('/admin')) return;
+    const current = new URL(window.location.href);
+    if (current.searchParams.has('auth')) return;
+    const force = current.searchParams.get('sso') === '1';
+    if (state.authenticated && !force) return;
+    try { if (!claimAutoSsoAttempt(window.sessionStorage, force)) return; } catch { return; }
+    if (force) {
+      current.searchParams.delete('sso');
+      window.history.replaceState(window.history.state, '', current.pathname + current.search + current.hash);
+    }
+    const returnTo = current.pathname + current.search + current.hash;
+    window.location.assign(`/api/auth/start?silent=1&returnTo=${encodeURIComponent(returnTo)}`);
+  }, [state.status, state.configured, state.broker, state.authenticated]);
   const signIn = useCallback((returnTo = window.location.pathname + window.location.search) => { window.location.assign(`/api/auth/start?returnTo=${encodeURIComponent(returnTo)}`); }, []);
   const useAnotherAccount = useCallback((returnTo = window.location.pathname + window.location.search) => { window.location.assign(`/api/auth/start?chooseAccount=1&returnTo=${encodeURIComponent(returnTo)}`); }, []);
   const signOut = useCallback(async () => { try { const response = await fetch('/api/auth/logout', { method: 'POST', headers: { Origin: window.location.origin }, credentials: 'same-origin' }); if (!response.ok) return false; const result = await response.json(); if (result.logoutUrl) { window.location.assign(result.logoutUrl); return true; } await refresh(); return true; } catch { return false; } }, [refresh]);
