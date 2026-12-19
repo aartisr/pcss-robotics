@@ -16,6 +16,9 @@ The site serves four groups: students exploring robotics, current team members, 
 ## Editing guidelines
 
 - Keep one page heading per page. The heading and short introduction are editable in Puck. Feature modules may have their own section headings.
+- Let the introduction lead directly to the page's main content. Avoid repeating the page title and description inside the feature module.
+- Keep the common task visible: roster search, a learning control, event details, game start, or school contact. Put filters, technical settings, and optional guidance behind a clearly named disclosure.
+- When a filter or mode changes the view, show the selected state and offer an obvious way to reset an empty result.
 - Give each page a concrete action. Link to a relevant page or to the school contact route; avoid vague “learn more” buttons.
 - Present the simulator, calculator, and arcade as learning tools. Do not imply they show measurements from a team robot or predict competition performance.
 - Publish dates, locations, registration links, and flyers from the shared event catalog. Check them when an event changes or ends.

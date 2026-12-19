@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CalendarDays, FileText, HeartHandshake, Mail, ShieldCheck, Users, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, FileText, Mail, ShieldCheck, Users, Wrench } from 'lucide-react';
 import { eventPhase, featuredEvent } from '../features/events/events';
 import { Modal } from './ui/Modal';
 
@@ -29,15 +29,11 @@ export function SponsorCommandCenter({ externalOpenW9Modal, onResetExternalW9Mod
 
   return (
     <section className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <header className="max-w-4xl">
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-sky-300"><HeartHandshake className="h-4 w-4" aria-hidden="true" />Partner with students</p>
-        <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">Start a partnership.</h2>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300">Ask the school about current team needs and how your organization can help.</p>
-        <div className="mt-7 flex flex-wrap gap-3">
+      <div className="max-w-4xl">
+        <div className="flex flex-wrap gap-3">
           <a href={SCHOOL_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"><Mail className="h-4 w-4" aria-hidden="true" />Start a sponsorship conversation <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>
-          <button type="button" onClick={() => setShowDocuments(true)} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"><FileText className="h-4 w-4" aria-hidden="true" />Nonprofit documentation</button>
         </div>
-      </header>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-sky-400/20 bg-gradient-to-br from-sky-950/70 to-slate-900/70 p-6 sm:p-8">
@@ -78,14 +74,11 @@ export function SponsorCommandCenter({ externalOpenW9Modal, onResetExternalW9Mod
         </div>
       )}
 
-      <div className="grid gap-6 rounded-3xl border border-white/10 bg-slate-900/60 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-white">A good first message is simple.</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">Tell the school you’d like to support PCSS II Robotics, what kind of help you can offer, and how to reach you. Ask for the team’s current needs, the process for contributing, and any recognition or documentation your organization requires.</p>
-          <p className="mt-3 text-xs text-slate-400">The school handles contribution terms, receipts, and tax documentation. This website does not accept payments or record pledges.</p>
-        </div>
-        <a href={SCHOOL_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 hover:bg-sky-100">Contact Pioneer Charter School of Science II <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>
-      </div>
+      <details className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 text-sm text-slate-300">
+        <summary className="cursor-pointer font-semibold text-sky-200">What to include when you contact the school</summary>
+        <p className="mt-4 max-w-3xl leading-relaxed">Say you would like to support PCSS II Robotics, what kind of help you can offer, and how to reach you. Ask about current needs, contribution steps, and any documentation your organization requires.</p>
+        <p className="mt-2 text-xs text-slate-400">The school handles contribution terms and records. This website does not accept payments or pledges.</p>
+      </details>
 
       <Modal isOpen={showDocuments} onClose={() => setShowDocuments(false)} title="Nonprofit and sponsorship documents" subtitle="Request current records from the school" icon={<FileText className="h-5 w-5" />} maxWidth="md">
         <p className="text-sm leading-relaxed text-slate-300">PCSS II Robotics has identified as a 501(c)(3) nonprofit. Before making a contribution, ask the school to confirm the legal recipient, EIN, current exemption documentation, W-9 if needed, and how a gift should be designated for robotics.</p>

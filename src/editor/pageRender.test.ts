@@ -33,6 +33,9 @@ test('team roster uses published member data instead of a browser-local roster',
   const html = renderToString(React.createElement(TeamSection, { roster }));
   assert.match(html, /Edited team member/);
   assert.doesNotMatch(html, /Add student/);
+  assert.doesNotMatch(html, /Add mentor|Planning tools|Apparel planning|Local planning notes|Export all/);
+  assert.match(html, /Search students by name or focus/);
+  assert.match(html, /Filter by grade or division/);
 });
 
 test('robots page body is editable JSON blocks', () => {

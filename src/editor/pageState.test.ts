@@ -5,7 +5,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Window } from 'happy-dom';
 
-test('team tabs survive parent rerenders, page-data refreshes, and unrelated controls', async () => {
+test('team browsing state survives parent rerenders and page-data refreshes', async () => {
   const browser = new Window({ url: 'http://localhost/team/' });
   Object.assign(globalThis, {
     window: browser,
@@ -44,17 +44,14 @@ test('team tabs survive parent rerenders, page-data refreshes, and unrelated con
     await render(data, { ...sponsor, openW9: true });
     assert.match(container.textContent, /Mentors & teachers/);
 
-    const planningMenu = container.querySelector('details');
-    assert.ok(planningMenu);
-    planningMenu.open = true;
+    await click('Students (');
+    const filters = [...container.querySelectorAll('details')].find(item => item.querySelector('summary')?.textContent?.startsWith('Filter by grade'));
+    assert.ok(filters);
+    filters.open = true;
     await render(structuredClone(data));
-    assert.equal(planningMenu.isConnected, true);
-    assert.equal(planningMenu.open, true);
-
-    await click('Competitions');
-    assert.match(container.textContent, /Competitions & challenges/);
-    await render(structuredClone(data));
-    assert.match(container.textContent, /Competitions & challenges/);
+    assert.equal(filters.isConnected, true);
+    assert.equal(filters.open, true);
+    assert.equal([...container.querySelectorAll('summary')].some(item => item.textContent?.includes('Planning tools')), false);
   } finally {
     await act(async () => { root.unmount(); });
     container.remove();

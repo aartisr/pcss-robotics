@@ -84,7 +84,7 @@ const arenaWebSocketUrl = import.meta.env.VITE_ARENA_WS_URL?.trim();
 
 export const ArcadeMiniGame: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [activeTab, setActiveTab] = useState<GameMode>(arenaWebSocketUrl ? 'multiplayer' : 'local2p');
+  const [activeTab, setActiveTab] = useState<GameMode>('local2p');
   const [soundMuted, setSoundMuted] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -831,7 +831,7 @@ export const ArcadeMiniGame: React.FC = () => {
                 aria-pressed={activeTab === 'local2p'}
               >
                 <Swords className="w-3.5 h-3.5" />
-                <span>Two players, one keyboard</span>
+                <span>Play on this device</span>
               </button>
             </div>}
           </div>
@@ -844,10 +844,11 @@ export const ArcadeMiniGame: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
               {/* Pilot Callsign */}
               <div>
-                <label className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                <label htmlFor="arena-callsign" className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
                   Pilot Callsign
                 </label>
                 <input
+                  id="arena-callsign"
                   type="text"
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
@@ -859,11 +860,12 @@ export const ArcadeMiniGame: React.FC = () => {
 
               {/* Room Code */}
               <div>
-                <label className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                <label htmlFor="arena-room" className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
                   Arena Room Code
                 </label>
                 <div className="flex items-center gap-1.5">
                   <input
+                    id="arena-room"
                     type="text"
                     value={roomName}
                     onChange={(e) => setRoomName(e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ''))}
@@ -874,6 +876,7 @@ export const ArcadeMiniGame: React.FC = () => {
                     onClick={handleCopyInviteLink}
                     className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0"
                     title="Copy direct invite link"
+                    aria-label={copiedLink ? 'Invite link copied' : 'Copy invite link'}
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -888,6 +891,7 @@ export const ArcadeMiniGame: React.FC = () => {
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     onClick={() => setSelectedAlliance('blue')}
+                    aria-pressed={selectedAlliance === 'blue'}
                     className={`px-2 py-1.5 rounded-lg text-xs font-mono font-bold transition flex items-center justify-center gap-1 border ${
                       selectedAlliance === 'blue'
                         ? 'bg-cyan-950 border-cyan-500 text-cyan-300'
@@ -899,6 +903,7 @@ export const ArcadeMiniGame: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setSelectedAlliance('red')}
+                    aria-pressed={selectedAlliance === 'red'}
                     className={`px-2 py-1.5 rounded-lg text-xs font-mono font-bold transition flex items-center justify-center gap-1 border ${
                       selectedAlliance === 'red'
                         ? 'bg-rose-950 border-rose-500 text-rose-300'
@@ -1229,8 +1234,10 @@ export const ArcadeMiniGame: React.FC = () => {
               </div>
             </div>
 
-            {/* Split Key Control Guide */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            {/* Controls stay available without competing with the game field. */}
+            <details className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm">
+              <summary className="cursor-pointer font-semibold text-slate-200">Keyboard controls for two players</summary>
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="p-4 rounded-xl bg-cyan-950/30 border border-cyan-800/40 space-y-2">
                 <div className="flex items-center gap-2 text-cyan-400 font-bold">
                   <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
@@ -1254,7 +1261,8 @@ export const ArcadeMiniGame: React.FC = () => {
                   <div><strong className="text-rose-300">Score:</strong> Pick up pieces and drive to the red basket on the right.</div>
                 </div>
               </div>
-            </div>
+              </div>
+            </details>
           </div>
         )}
       </div>
