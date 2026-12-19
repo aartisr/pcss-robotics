@@ -100,7 +100,7 @@ export default function App() {
       />
 
       {/* Contextual Breadcrumb Bar for Zero-Disorientation Navigation */}
-      <SectionHeaderBreadcrumb activeSection={activeSection} onNavigate={navigateTo} />
+      <SectionHeaderBreadcrumb activeSection={activeSection} onNavigate={navigateTo} editorToolbarVisible={auth.authenticated && auth.canEdit} />
 
       {/* Main Dynamic View Content */}
       <main id="main-content" className="flex-1 w-full relative z-10">

@@ -5,6 +5,7 @@ import { ChevronRight, Home, Compass, Activity, HeartHandshake, Sparkles, Gamepa
 interface SectionHeaderBreadcrumbProps {
   activeSection: NavSection;
   onNavigate: (section: NavSection) => void;
+  editorToolbarVisible?: boolean;
 }
 
 const SECTION_METADATA: Record<NavSection, { title: string; subtitle: string; icon: React.ReactNode }> = {
@@ -52,14 +53,15 @@ const SECTION_METADATA: Record<NavSection, { title: string; subtitle: string; ic
 
 export const SectionHeaderBreadcrumb: React.FC<SectionHeaderBreadcrumbProps> = ({
   activeSection,
-  onNavigate
+  onNavigate,
+  editorToolbarVisible = false
 }) => {
   if (activeSection === 'home') return null;
 
   const current = SECTION_METADATA[activeSection];
 
   return (
-    <div className="w-full max-w-full overflow-hidden border-b border-[#1d3e70] bg-[#071326]/90 backdrop-blur-md sticky top-16 z-20 transition-all">
+    <div className={`w-full max-w-full overflow-hidden border-b border-[#1d3e70] bg-[#071326]/90 backdrop-blur-md md:sticky ${editorToolbarVisible ? 'md:top-[6.75rem]' : 'md:top-16'} z-20 transition-all`}>
       <div className="max-w-7xl mx-auto min-h-11 px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-slate-300 gap-2">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 min-w-0 overflow-hidden">
           <button
