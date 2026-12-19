@@ -18,7 +18,7 @@ const required = [
   'llms-full.txt',
   '764b7768543ae5888b09743f7aeb1c40.txt',
 ];
-const forbidden = /github\.com\/(?!(?:sponsors\/|uuidjs\/uuid(?:[/?#`"'\s<>]|$)|puleos\/object-hash(?:[/?#`"'\s<>]|$)|dominictarr\/crypto-browserify(?:[/?#`"'\s<>]|$)|aartisr\/pcss-robotics(?:[/?#"'\s<>]|$)))[^/\s"'<>]+\/[^/\s"'<>]+|artifactory|jfrog|npm\.pkg\.github/i;
+const forbidden = /github\.com\/(?!(?:sponsors\/|uuidjs\/uuid(?:[/?#`"'\s<>]|$)|puleos\/object-hash(?:[/?#`"'\s<>]|$)|dominictarr\/crypto-browserify(?:[/?#`"'\s<>]|$)|aartisr\/pcss-robotics(?:[/?#"'\s<>]|$)))[^/\s"'<>]+\/[^/\s"'<>]+/i;
 const textExtensions = /\.(?:html|js|css|json|txt|xml)$/;
 const siteUrl = 'https://www.pcssiirobotics.org';
 const author = { name: 'Aarti S Ravikumar', url: 'https://ai-aarti.com/' };

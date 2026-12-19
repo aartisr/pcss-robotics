@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node --import tsx server.ts",
     "build": "vite build && node --import tsx scripts/generate-discovery-pages.ts && node scripts/verify-vercel-output.mjs",

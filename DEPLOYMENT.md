@@ -2,7 +2,7 @@
 
 The [public project repository](https://github.com/aartisr/pcss-robotics) is configured in `vercel.json` as a Vite site. Vercel runs `npm ci` against the public npm registry with Node 22, then `npm run build` and serves `dist`. The build generates discovery pages and checks output for unintended repository and registry references.
 
-In Vercel project settings, use Node.js 22.x. The install command and committed `package-lock.json` use `registry.npmjs.org`. Keep any corporate npm registry configuration in your local user-level `~/.npmrc` or environment; do not add its URL or credentials to this repository or Vercel project settings.
+The `engines.node` setting selects Node.js 22.x for Vercel builds and functions. The install command includes development dependencies and uses `registry.npmjs.org`, as does the committed lockfile. Keep the Vercel project root at this repository root so it detects `api/` and `vercel.json`.
 
 Online arcade multiplayer requires a separately hosted WebSocket service. Set `VITE_ARENA_WS_URL` to that service's `wss://.../ws` address at build time to enable it. Without this variable, the deployed arcade opens in local two-player mode. The standalone `server.ts` is not part of the Vercel site build.
 
