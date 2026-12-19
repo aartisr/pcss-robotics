@@ -10,3 +10,12 @@ export const PAGE_LABELS: Record<NavSection, string> = {
 export function pageHref(id: NavSection) {
   return id === 'home' ? '/' : `/${id}/`;
 }
+
+export function editorHref(id: NavSection) {
+  return `/admin/?page=${id}`;
+}
+
+export function editorPageFromSearch(search: string): NavSection {
+  const requested = new URLSearchParams(search).get('page');
+  return PAGE_IDS.find(id => id === requested) ?? 'home';
+}

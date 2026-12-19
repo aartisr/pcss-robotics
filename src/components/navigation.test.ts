@@ -35,6 +35,7 @@ test('compact navigation opens a focused scrollable menu and closes by keyboard 
     assert.equal(container.querySelector('[role="dialog"]'), null);
     assert.equal(document.activeElement, menuButton);
     assert.equal(document.body.style.overflow, '');
+    assert.equal(container.querySelector('[aria-label="Editor tools"]'), null);
 
     await act(async () => menuButton.click());
     const home = [...container.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(button => button.textContent?.trim() === 'Home');
@@ -53,6 +54,24 @@ test('compact navigation opens a focused scrollable menu and closes by keyboard 
     assert.equal(accountButtons.length, 2);
     assert.match(accountButtons[1].textContent ?? '', /Aarti Ravikumar/);
     assert.match(accountButtons[1].textContent ?? '', /aarti@pioneercss\.org/);
+    assert.equal(container.querySelector<HTMLAnchorElement>('[aria-label="Editor tools"] a')?.getAttribute('href'), '/admin/?page=home');
+    assert.match(container.querySelector('[aria-label="Editor tools"]')?.textContent ?? '', /Editor access.*Edit this page/);
+
+    await act(async () => root.render(React.createElement(Navigation, {
+      activeSection: 'outreach', onNavigate: section => destinations.push(section),
+      onOpenStudentModal: () => {}, onOpenCommandPalette: () => {},
+      isAuthenticated: true, user: { email: 'aarti@pioneercss.org' }, canEdit: true,
+      onSignIn: () => {}, onSwitchAccount: () => {}, onSignOut: async () => true
+    })));
+    assert.equal(container.querySelector<HTMLAnchorElement>('[aria-label="Editor tools"] a')?.getAttribute('href'), '/admin/?page=outreach');
+
+    await act(async () => root.render(React.createElement(Navigation, {
+      activeSection: 'outreach', onNavigate: section => destinations.push(section),
+      onOpenStudentModal: () => {}, onOpenCommandPalette: () => {},
+      isAuthenticated: true, user: { email: 'member@pioneercss.org' }, canEdit: false,
+      onSignIn: () => {}, onSwitchAccount: () => {}, onSignOut: async () => true
+    })));
+    assert.equal(container.querySelector('[aria-label="Editor tools"]'), null);
   } finally {
     await act(async () => root.unmount());
     container.remove();

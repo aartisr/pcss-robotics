@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavSection } from '../types';
 import { SchoolSeal } from './SchoolSeal';
 import { AccountMenu } from './AccountMenu';
+import { editorHref, PAGE_LABELS } from '../editor/pageRegistry';
 import {
   HeartHandshake,
   Users,
@@ -15,7 +16,8 @@ import {
   Gamepad2,
   BookOpen,
   Compass,
-  ArrowLeft
+  ArrowLeft,
+  Pencil
 } from 'lucide-react';
 
 const SCHOOL_CLUBS_URL = 'https://saugus.pioneercss.org/apps/departments/clubs.jsp';
@@ -351,6 +353,23 @@ export const Navigation: React.FC<NavigationProps> = ({
 
         {isAuthenticated && <div className="px-3 pb-2 sm:px-6 md:hidden"><AccountMenu user={user} canEdit={canEdit} onSwitchAccount={onSwitchAccount} onSignOut={onSignOut} mobileFullWidth /></div>}
 
+        {isAuthenticated && canEdit && (
+          <div className="border-t border-sky-400/20 bg-[#0c2845]" aria-label="Editor tools">
+            <div className="mx-auto flex h-11 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
+              <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-sky-100">
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-400" />
+                <span className="shrink-0">Editor access</span>
+                <span aria-hidden="true" className="hidden text-sky-400 sm:inline">·</span>
+                <span className="hidden truncate text-slate-300 sm:inline">{PAGE_LABELS[activeSection]}</span>
+              </div>
+              <a href={editorHref(activeSection)} className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg bg-sky-400 px-3 text-xs font-bold text-[#071326] shadow-sm transition-colors hover:bg-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c2845]" aria-label={`Edit ${PAGE_LABELS[activeSection]} page`}>
+                <Pencil className="size-3.5" aria-hidden="true" />
+                Edit this page
+              </a>
+            </div>
+          </div>
+        )}
+
         {/* Mobile Navigation Drawer with ARIA dialog roles and accessibility */}
         {mobileMenuOpen && (
           <div
@@ -368,7 +387,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
               else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
             }}
-            className={`xl:hidden absolute inset-x-0 top-full z-[70] ${isAuthenticated ? 'h-[calc(100dvh-7.25rem)] md:h-[calc(100dvh-4rem)]' : 'h-[calc(100dvh-4rem)]'} space-y-4 overflow-y-auto overscroll-contain border-t border-[#1d3e70] bg-[#071326] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl no-scrollbar`}
+            className={`xl:hidden absolute inset-x-0 top-full z-[70] ${isAuthenticated ? canEdit ? 'h-[calc(100dvh-10rem)] md:h-[calc(100dvh-6.75rem)]' : 'h-[calc(100dvh-7.25rem)] md:h-[calc(100dvh-4rem)]' : 'h-[calc(100dvh-4rem)]'} space-y-4 overflow-y-auto overscroll-contain border-t border-[#1d3e70] bg-[#071326] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl no-scrollbar`}
           >
             <a
               href={SCHOOL_CLUBS_URL}
