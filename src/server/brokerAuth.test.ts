@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import { authHandler, authState, getAuthConfig, registeredCallbackUrl } from '../../server/auth.js';
-import { claimAutoSsoAttempt } from '../context/autoSso.js';
+import { claimAutoSsoAttempt, clearLocalSignOut, localSignOutActive, markLocalSignOut } from '../context/autoSso.js';
 
 const secret = Buffer.alloc(32, 9);
 const settings = {
@@ -33,6 +33,15 @@ test('automatic SSO attempts once per short window and allows a new portal arriv
   assert.equal(claimAutoSsoAttempt(storage, false, 1_100), false);
   assert.equal(claimAutoSsoAttempt(storage, true, 1_100), true);
   assert.equal(claimAutoSsoAttempt(storage, false, 31_200), true);
+});
+
+test('local sign-out suppresses automatic sign-in until an explicit return', () => {
+  const values = new Map<string, string>();
+  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } };
+  markLocalSignOut(storage);
+  assert.equal(localSignOutActive(storage), true);
+  clearLocalSignOut(storage);
+  assert.equal(localSignOutActive(storage), false);
 });
 
 test('broker configuration permits only local HTTP and requires a school email policy', () => {
@@ -109,14 +118,14 @@ test('silent login_required returns to the public page without starting Google s
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
 });
 
-test('logout clears local cookies and returns the registered broker logout URL', async () => {
+test('logout clears Robotics cookies without signing out of the shared broker', async () => {
   const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
   Object.assign(process.env, settings);
   try {
     const response = await authHandler(new Request('http://localhost:3010/api/auth/logout', { method: 'POST', headers: { origin: 'http://localhost:3010' } }), 'logout');
     assert.equal(response.status, 200);
     const result = await response.json();
-    assert.equal(result.logoutUrl, 'http://localhost:4000/logout?client_id=robotics-local&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A3010%2F');
+    assert.deepEqual(result, { ok: true });
     assert.equal(response.headers.getSetCookie().length, 2);
   } finally { for (const [key, value] of Object.entries(previous)) value === undefined ? delete process.env[key] : process.env[key] = value; }
 });
