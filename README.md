@@ -126,3 +126,7 @@ For a custom page, colocate its view and data under `src/features/<feature>/`, e
 - [GitHub Pages project guide](https://aartisr.github.io/pcss-robotics/)
 - [Published GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki)
 - [GitHub wiki source pages](wiki/)
+
+## Authorship and AI acknowledgment
+
+The original idea, direction, design, and responsibility for PCSS II Robotics belong to [**Aarti S Ravikumar**](https://ai-aarti.com/). AI tools assisted with development, testing, documentation, and refinement. The project's decisions and accountability remain with its author.
