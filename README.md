@@ -4,7 +4,6 @@ The website for the Pioneer Charter School of Science II Robotics team in Saugus
 
 - **Configured primary website URL:** [pcssiirobotics.org](https://www.pcssiirobotics.org/)
 - **Repository:** [aartisr/pcss-robotics](https://github.com/aartisr/pcss-robotics)
-- **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)
 - **Stack:** React, TypeScript, Vite, Tailwind CSS, and Puck
 
 ## Get started
