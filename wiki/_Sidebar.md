@@ -2,8 +2,11 @@
 
 - [[Home]]
 - [[Local Development]]
+- [[Architecture]]
+- [[Page Editor]]
+- [[Authentication]]
 - [[Deployment]]
 - [[Search and Indexing]]
 - [[Arcade]]
 
-[Official website](https://www.pcssiirobotics.org/) · [Aarti S Ravikumar](https://ai-aarti.com/) · [PCSS II](https://saugus.pioneercss.org/)
+[Live website](https://www.pcssiirobotics.org/) · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository](https://github.com/aartisr/pcss-robotics) · [Author](https://ai-aarti.com)

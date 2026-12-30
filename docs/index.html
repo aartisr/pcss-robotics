@@ -5,41 +5,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/" />
-    <title>PCSS II Robotics | Project Guide</title>
-    <meta name="description" content="Project guide for the PCSS II Robotics website. Explore the live site, research, robots, outreach, and project documentation." />
+    <link rel="stylesheet" href="site.css" />
+    <title>Project Guide | PCSS II Robotics</title>
+    <meta name="description" content="A practical guide to developing, editing, deploying, and maintaining the PCSS II Robotics website." />
     <meta name="author" content="Aarti S Ravikumar" />
-    <link rel="author" href="https://ai-aarti.com/" />
-    <style>
-      :root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-      * { box-sizing: border-box; }
-      body { margin: 0; background: #071326; color: #f1f5f9; line-height: 1.6; }
-      main { max-width: 920px; margin: auto; padding: 4rem 1.5rem 5rem; }
-      h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.1; margin: .6rem 0 1rem; }
-      h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
-      p { color: #cbd5e1; }
-      a { color: #7dd3fc; text-underline-offset: .2em; }
-      a:hover, a:focus-visible { color: #fff; }
-      .eyebrow { color: #fbbf24; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-      .eyebrow a { color: inherit; }
-      .lead { font-size: 1.15rem; max-width: 68ch; }
-      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 2.5rem 0; }
-      .card { background: #0b1e3b; border: 1px solid #1d3e70; border-radius: 1rem; padding: 1.25rem; }
-      .card p { margin-bottom: 0; }
-      footer { border-top: 1px solid #1d3e70; padding-top: 1.5rem; font-size: .9rem; }
-    </style>
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Project Guide | PCSS II Robotics" />
+    <meta property="og:description" content="A practical guide to developing, editing, deploying, and maintaining the PCSS II Robotics website." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Project Guide | PCSS II Robotics" />
+    <meta name="twitter:description" content="A practical guide to developing, editing, deploying, and maintaining the PCSS II Robotics website." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/#webpage","url":"https://aartisr.github.io/pcss-robotics/","name":"Project Guide | PCSS II Robotics","description":"A practical guide to developing, editing, deploying, and maintaining the PCSS II Robotics website.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
   </head>
   <body>
-    <main>
-      <div class="eyebrow"><a href="https://saugus.pioneercss.org/">Pioneer Charter School of Science II (PCSS II)</a></div>
-      <h1>PCSS II Robotics</h1>
-      <p class="lead">A companion guide to the robotics website. The live site at <a href="https://www.pcssiirobotics.org/">pcssiirobotics.org</a> is the primary source for current team information, research, robot designs, and outreach.</p>
-      <div class="cards">
-        <section class="card"><h2>Research</h2><p>Explore robotics controls, mechanical design, and computer vision topics on the <a href="https://www.pcssiirobotics.org/research/">research page</a>.</p></section>
-        <section class="card"><h2>Robot engineering</h2><p>See mechanisms and design histories on the <a href="https://www.pcssiirobotics.org/robots/">robots page</a>.</p></section>
-        <section class="card"><h2>Simulator</h2><p>Try educational path planning and control interactions in the <a href="https://www.pcssiirobotics.org/simulator/">autonomous simulator</a>.</p></section>
-        <section class="card"><h2>Outreach</h2><p>Find student events and community activities on the <a href="https://www.pcssiirobotics.org/outreach/">outreach page</a>.</p></section>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-row">
+        <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+        <nav class="primary-nav" aria-label="Primary">
+          <a aria-current="page" href="./">Overview</a>
+          <a href="getting-started.html">Get started</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="editor.html">Page editor</a>
+          <a href="authentication.html">Authentication</a>
+          <a href="deployment.html">Publishing</a>
+          <a href="search.html">Search</a>
+          <a href="arcade.html">Arcade</a>
+        </nav>
       </div>
-      <footer>Site author: <a href="https://ai-aarti.com/" rel="author">Aarti S Ravikumar</a> · <a href="https://saugus.pioneercss.org/">Pioneer Charter School of Science II (PCSS II)</a>. For current information, use the <a href="https://www.pcssiirobotics.org/">official website</a>.</footer>
+    </header>
+    <main id="main" class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow"><a href="https://saugus.pioneercss.org/">Pioneer Charter School of Science II</a></p>
+        <h1 id="page-title">Build, maintain, and publish the site with confidence.</h1>
+        <p class="lead">A practical guide for contributors to the PCSS II Robotics website. Follow the short path to run the project, then use focused guides for architecture, editing, deployment, search, and the arcade.</p>
+        <div class="actions">
+          <a class="button primary" href="getting-started.html">Start with local development</a>
+          <a class="button" href="https://github.com/aartisr/pcss-robotics">Open the source repository</a>
+          <a class="button" href="https://www.pcssiirobotics.org/">Visit the live website</a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="quick-start">
+        <p class="eyebrow">Three-step quick start</p>
+        <h2 id="quick-start">Get the project running</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>1. Install</h3>
+            <p>Use Node.js 22.12 or newer in the Node 22 release line, then install from the lockfile.</p>
+            <pre><code>npm ci</code></pre>
+          </article>
+          <article class="card">
+            <h3>2. Run locally</h3>
+            <p>The local server hosts the React site and its API and WebSocket routes.</p>
+            <pre><code>npm run dev</code></pre>
+            <p class="small">Open <a href="http://localhost:3010/">localhost:3010</a>.</p>
+          </article>
+          <article class="card">
+            <h3>3. Verify</h3>
+            <p>Run the same core checks used by continuous integration before submitting changes.</p>
+            <pre><code>npm run lint
+npm test
+npm run build</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="guides">
+        <p class="eyebrow">Choose a guide</p>
+        <h2 id="guides">Follow the path that matches your task</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3><a href="getting-started.html">Local development</a></h3>
+            <p>Requirements, install/run commands, test/build workflow, environment basics, and common fixes.</p>
+          </article>
+          <article class="card">
+            <h3><a href="architecture.html">Architecture and extension</a></h3>
+            <p>Learn where routes, page content, navigation, editor plugins, and feature modules belong.</p>
+          </article>
+          <article class="card">
+            <h3><a href="editor.html">Page editor</a></h3>
+            <p>Understand Puck editing, the eight editable pages, local saves, and deployed publishing.</p>
+          </article>
+          <article class="card">
+            <h3><a href="authentication.html">Authentication</a></h3>
+            <p>Review the broker setup, Team/editor access rules, session behavior, and server-side secret handling.</p>
+          </article>
+          <article class="card">
+            <h3><a href="deployment.html">Deployment and publishing</a></h3>
+            <p>Publish the primary Vercel site, this GitHub Pages guide, or the GitHub wiki.</p>
+          </article>
+          <article class="card">
+            <h3><a href="search.html">Search and indexing</a></h3>
+            <p>Keep canonical routes and sitemaps aligned, then preview or submit IndexNow notifications.</p>
+          </article>
+          <article class="card">
+            <h3><a href="arcade.html">Arcade modes</a></h3>
+            <p>Know what runs locally, what online multiplayer requires, and how to configure the client.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section prose" aria-labelledby="source-of-truth">
+        <h2 id="source-of-truth">Where to find the authoritative information</h2>
+        <ul>
+          <li><strong>Current team and event information:</strong> use the <a href="https://www.pcssiirobotics.org/">live robotics website</a>.</li>
+          <li><strong>Project setup and source map:</strong> start with the repository <a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">README</a>.</li>
+          <li><strong>Implementation-specific instructions:</strong> read the maintained repository guides for <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">authentication</a>, <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/PAGE_EDITOR.md">the page editor</a>, <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/EDITOR_ARCHITECTURE.md">editor architecture</a>, <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">deployment</a>, and <a href="https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md">search/indexing</a>.</li>
+          <li><strong>Short operational articles:</strong> visit the <a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a>.</li>
+        </ul>
+        <div class="callout">
+          <p>This GitHub Pages guide is a companion to the Vercel-hosted website. It does not replace the live site, the source repository, or the detailed implementation guides.</p>
+        </div>
+      </section>
     </main>
+    <footer class="site-footer">
+      <div class="shell">
+        <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a> · <a href="https://saugus.pioneercss.org/">Pioneer Charter School of Science II</a>.</p>
+        <nav class="footer-links" aria-label="Related destinations">
+          <a href="https://www.pcssiirobotics.org/">Live website</a>
+          <a href="https://github.com/aartisr/pcss-robotics">Source repository</a>
+          <a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a>
+          <a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a>
+          <a href="https://saugus.pioneercss.org/">PCSS II</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>

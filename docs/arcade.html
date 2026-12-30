@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/arcade.html" />
+    <link rel="stylesheet" href="site.css" />
+    <title>Arcade Modes | PCSS II Robotics Project Guide</title>
+    <meta name="description" content="Learn how local and online modes work in the PCSS II Robotics arcade." />
+    <meta name="author" content="Aarti S Ravikumar" />
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Arcade Modes | PCSS II Robotics Project Guide" />
+    <meta property="og:description" content="Learn how local and online modes work in the PCSS II Robotics arcade." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/arcade.html" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arcade Modes | PCSS II Robotics Project Guide" />
+    <meta name="twitter:description" content="Learn how local and online modes work in the PCSS II Robotics arcade." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/arcade.html#webpage","url":"https://aartisr.github.io/pcss-robotics/arcade.html","name":"Arcade Modes | PCSS II Robotics Project Guide","description":"Learn how local and online modes work in the PCSS II Robotics arcade.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="shell header-row">
+      <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./">Overview</a><a href="getting-started.html">Get started</a><a href="architecture.html">Architecture</a><a href="editor.html">Page editor</a><a href="authentication.html">Authentication</a><a href="deployment.html">Publishing</a><a href="search.html">Search</a><a aria-current="page" href="arcade.html">Arcade</a>
+      </nav>
+    </div></header>
+    <main id="main" class="shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Guide home</a><span>/</span><span aria-current="page">Arcade modes</span></nav>
+      <p class="eyebrow">Interactive learning feature</p>
+      <h1>Understand arcade modes</h1>
+      <p class="lead">The arcade supports local play without an online game server. Online multiplayer is an optional deployment integration and needs a compatible WebSocket endpoint.</p>
+
+      <section class="prose" aria-labelledby="modes">
+        <h2 id="modes">Local mode</h2>
+        <p>When no online service is configured, the public arcade uses local two-player mode. Players share the browser and keyboard; this mode does not require the separate server process.</p>
+
+        <h2 id="online">Online multiplayer</h2>
+        <p>Online rooms require a separately hosted compatible WebSocket service. Set the client build-time variable to the service's secure WebSocket URL:</p>
+        <pre><code>VITE_ARENA_WS_URL=wss://&lt;game-host&gt;/ws</code></pre>
+        <p>The Vercel site build does not keep the local <code>server.ts</code> WebSocket process running. Deploy and monitor the compatible service separately, then rebuild the client with the correct URL.</p>
+
+        <h2 id="checks">Troubleshooting checklist</h2>
+        <table>
+          <thead><tr><th>What you see</th><th>Check</th></tr></thead>
+          <tbody>
+            <tr><td>Only local mode is available</td><td>Confirm <code>VITE_ARENA_WS_URL</code> is set for the build and that a compatible online service exists.</td></tr>
+            <tr><td>Online connection fails</td><td>Verify the URL uses <code>wss://</code>, the path is correct, the service is reachable from browsers, and its origin policy permits the site.</td></tr>
+            <tr><td>Local development API or socket is unavailable</td><td>Start the app with <code>npm run dev</code>; it starts <code>server.ts</code> with the local application.</td></tr>
+          </tbody>
+        </table>
+        <p>Open the <a href="https://www.pcssiirobotics.org/arcade/">live arcade</a>. For site setup, see <a href="getting-started.html">local development</a> and <a href="deployment.html">deployment</a>.</p>
+      </section>
+      <p><a href="./">← Back to the project guide</a></p>
+    </main>
+    <footer class="site-footer"><div class="shell">
+      <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
+      <p>Arcade implementation and client configuration are documented in the <a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">repository README</a>.</p>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+    </div></footer>
+  </body>
+</html>

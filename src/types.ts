@@ -6,7 +6,8 @@ export type NavSection =
   | 'sponsors'
   | 'outreach'
   | 'arcade'
-  | 'team';
+  | 'team'
+  | 'credits';
 
 export interface TeamMember {
   id: string;

@@ -1,5 +1,7 @@
 # Puck editor architecture
 
+**Site author:** [Aarti S Ravikumar](https://ai-aarti.com)
+
 The editor is organized around plugins rather than one component registry.
 
 ```text
@@ -14,7 +16,7 @@ createPageConfig
 
 ## Adding a plugin
 
-Implement an `EditorPlugin` with a stable `id`, one Puck category, and a
+Implement an `EditorPlugin` with a unique, stable `id`, one Puck category, and a
 component map. Components can use the shared primitives in
 `src/editor/core/primitives.tsx`. Register it through the `extensions`
 argument of `createPageConfig`:

@@ -1,27 +1,33 @@
-# PCSS II Robotics website
+# PCSS II Robotics
 
-Page content is edited at `/admin/` with Puck and stored in [`templates/`](templates/). Editors sign in through the central PCSS Clubs broker. See [central authentication](docs/OIDC_AUTH.md) and [page editor setup](docs/PAGE_EDITOR.md).
+The website for the Pioneer Charter School of Science II Robotics team in Saugus, Massachusetts. Explore the team's robotics learning resources, engineering topics, simulator, arcade, outreach, sponsors, and members area.
 
-React and TypeScript site for PCSS II Robotics. The public build is a Vite static site; the optional `server.ts` provides local WebSocket arcade rooms.
+- **Website:** [pcssiirobotics.org](https://www.pcssiirobotics.org/)
+- **Repository:** [aartisr/pcss-robotics](https://github.com/aartisr/pcss-robotics)
+- **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)
+- **Stack:** React, TypeScript, Vite, Tailwind CSS, and Puck
 
-Public repository: [aartisr/pcss-robotics](https://github.com/aartisr/pcss-robotics).
+## Get started
 
-## Run locally
+### Requirements
 
-Use Node.js 22.12 or newer in the Node 22 release line (as declared in `package.json`).
-On this workstation, run `nvm use system` to select the installed Node 22.19.0 before installing.
-The project `.npmrc`, lockfile, and Vercel install command all use the public npm registry.
+- Node.js **22.12 or newer in the Node 22 release line**
+- npm
+
+### Install and run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The development server defaults to `http://localhost:3010` (override with `PORT`). The ignored `.env.local` in this checkout uses the broker's local Robotics client at `http://localhost:4000`. Start `pcssclubs-auth` to exercise sign-in; see [central authentication](docs/OIDC_AUTH.md) for setup, production client registration, and permissions.
+Open [http://localhost:3010](http://localhost:3010). The development server runs the site and its local API/WebSocket endpoints together. Set `PORT` to use a different port.
 
-When the portal runs beside Robotics, Vite hot reload uses port 24679 for Robotics so it does not collide with the portal's port 24678. Set `ROBOTICS_HMR_PORT` only if 24679 is occupied, then restart Robotics.
+Most public pages work without signing in. The Team area and page editor require the central PCSS Clubs authentication broker; to test those flows locally, follow [OIDC authentication setup](docs/OIDC_AUTH.md).
 
-Run the checks before publishing:
+### Verify changes
+
+Run these checks before publishing:
 
 ```sh
 npm run lint
@@ -29,25 +35,94 @@ npm test
 npm run build
 ```
 
-## Change or add a section
+`lint` runs the TypeScript check, `test` runs the project's tests, and `build` creates the production site in `dist/` and verifies the generated Vercel output. To serve that build locally, run:
 
-- `src/App.tsx` owns the site shell and global dialogs. Keep feature content out of it.
-- `src/components/SectionView.tsx` loads each feature on demand. Register a new section here.
-- `src/types.ts` defines the `NavSection` union. Add the new section identifier there.
-- `src/seo/siteMetadata.ts` defines its canonical path, title, description, and discovery metadata.
-- `src/components/Navigation.tsx`, `MobileBottomNav.tsx`, and `CommandPaletteModal.tsx` choose where the section appears in navigation.
-- `src/components/HomeSection.tsx` contains the home page. Its hero is a separate component, `HeroSection.tsx`.
-- `src/components/SiteFooter.tsx` contains footer links and reuses the canonical paths from `siteMetadata.ts`.
-- Event content is in `src/features/events/`; reusable learning resources are in `src/features/learning/`; engineering learning content is in `src/data/roboticsData.ts`. The student and mentor roster defaults are in `src/data/teamRosterData.ts`.
+```sh
+npm run preview
+```
 
-## Add a jam or event
+## What’s here
 
-Add one record to `src/features/events/events.ts`. Give it a stable `id`, start and end timestamps with time zone offsets, the venue or area, summary, highlights, and an optional registration URL. The event page, homepage feature, and history update from that catalog. Events move from upcoming to live to past based on their timestamps; the next upcoming event is featured automatically. Keep completed events in the catalog as history instead of leaving stale registration calls to action.
+| Page | What it’s for |
+| --- | --- |
+| [Home](https://www.pcssiirobotics.org/) | Introduction to the team and its activities |
+| [Learning Lab](https://www.pcssiirobotics.org/research/) | Interactive mecanum-drive learning tool |
+| [Robot Engineering](https://www.pcssiirobotics.org/robots/) | Robot design concepts: drive systems, mechanisms, and sensors |
+| [Simulator](https://www.pcssiirobotics.org/simulator/) | Path planning, control tuning, and odometry concepts |
+| [Sponsors](https://www.pcssiirobotics.org/sponsors/) | Ways to support the team |
+| [Outreach](https://www.pcssiirobotics.org/outreach/) | Student events and game-programming resources |
+| [Arcade](https://www.pcssiirobotics.org/arcade/) | Interactive robotics game |
+| [Team](https://www.pcssiirobotics.org/team/) | Member profiles and planning information; sign-in required |
+| [Credits](https://www.pcssiirobotics.org/credits/) | Project beginnings and contributors |
 
-For a downloadable flyer, place the original file in `public/` and set that event’s optional `flyer.url` and `flyer.fileName`. The download link appears in the event hero and remains available when the event moves into history.
+## Edit page content
 
-Haven’s local details come from the PCSS II Robotics flyer: November 14–15, 2026, 10 a.m.–4 p.m. each day, beginner guidance, food, a T-shirt, and surprise prizes for the top three projects. The flyer does not specify an exact venue. The current button uses Hack Club’s official Haven page until a local registration URL is available. Circuit’s June 6–7, 2026 dates come from the older event draft previously in this repository. Do not add attendance totals or outcomes without a source.
+The visual editor is at [`/admin/`](https://www.pcssiirobotics.org/admin/). Sign in with an approved editor account, choose a Puck-editable page, edit or arrange blocks, and publish.
 
-## Browser storage and arcade
+- In local development, publishing updates the corresponding JSON file in [`templates/`](templates/).
+- On Vercel, publishing requires server-side GitHub Contents access so the edited template can be committed. Configure `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO` (optionally `GITHUB_CONTENT_BRANCH`) in the hosting environment.
+- Only verified addresses listed in `OIDC_ALLOWED_EMAILS` can edit and publish. Team membership alone does not grant editor access.
 
-Roster edits, apparel notes, and team planning records are saved only in the current browser's local storage; there is no shared submission backend. An arcade `?room=...` invite parameter survives canonical URL redirects. Hosted multiplayer requires `VITE_ARENA_WS_URL` and a running WebSocket server; without it the arcade starts in local play mode.
+See the [page editor guide](docs/PAGE_EDITOR.md) for publishing setup, and [editor architecture](docs/EDITOR_ARCHITECTURE.md) for extending its blocks and plugins.
+
+## Add or update content
+
+- **Events:** Edit [`src/features/events/events.ts`](src/features/events/events.ts). Keep stable event IDs and accurate start/end times with timezone offsets. Completed events stay in the catalog as history.
+- **Team roster:** The default roster is in [`src/data/teamRosterData.ts`](src/data/teamRosterData.ts); published page content is managed in the editor and `templates/`.
+- **Routes and SEO:** [`src/seo/siteMetadata.ts`](src/seo/siteMetadata.ts) is the source for canonical paths, page metadata, and discovery output.
+- **Navigation:** Add page labels, destinations, icons, and surface placement once in [`src/navigation/siteNavigation.ts`](src/navigation/siteNavigation.ts). Desktop/mobile navigation, footer links, the site guide, and command palette derive from that registry.
+- **Page templates:** JSON files in [`templates/`](templates/) hold Puck page data. The credits page is a feature module; [`templates/credits.json`](templates/credits.json) supplies its discovery metadata.
+- **Feature modules:** Put feature-specific UI and data together under [`src/features/`](src/features/). Credits is an example in [`src/features/credits/`](src/features/credits/).
+
+## Optional configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Local server port; defaults to `3010` |
+| `VITE_ARENA_WS_URL` | WebSocket URL for hosted arcade multiplayer; without it, the arcade uses local play |
+| `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST` | Optional PostHog analytics configuration; analytics load only after visitor consent |
+| `OIDC_*` | Central sign-in, member access, and editor authorization; see [OIDC setup](docs/OIDC_AUTH.md) |
+| `GITHUB_CONTENT_TOKEN`, `GITHUB_CONTENT_REPO`, `GITHUB_CONTENT_BRANCH` | Allow the deployed editor to publish template changes to GitHub |
+
+Treat `VITE_` variables as public: their values are included in browser code. Never put credentials or secrets in them. Keep OIDC secrets and GitHub tokens in server-side environment configuration.
+
+Roster edits, apparel notes, and team planning records are stored in the current browser's local storage; they are not submitted to a shared backend.
+
+## Deploy
+
+The production site is built and hosted on Vercel. The project expects the repository root as the Vercel root directory, runs `npm ci` and `npm run build`, and serves `dist/`. Authentication API routes are in [`api/`](api/); the local WebSocket server in [`server.ts`](server.ts) is not deployed as part of the static site build.
+
+Before deploying, run the checks above and configure production authentication values. Add `VITE_ARENA_WS_URL` only when a multiplayer WebSocket service is available. See the [deployment guide](DEPLOYMENT.md) for Vercel settings and optional analytics, and [authentication setup](docs/OIDC_AUTH.md) for broker registration and production access.
+
+## Project map
+
+| Path | Responsibility |
+| --- | --- |
+| [`src/`](src/) | React application, feature code, and client-side behavior |
+| [`src/navigation/`](src/navigation/) | Shared page-navigation registry used by all navigation surfaces |
+| [`src/editor/`](src/editor/) | Puck editor configuration and page loading |
+| [`src/features/`](src/features/) | Feature modules with colocated UI and domain data |
+| [`templates/`](templates/) | JSON page content and discovery metadata |
+| [`api/`](api/) | Vercel API handlers, including authentication |
+| [`server/`](server/) and [`server.ts`](server.ts) | Shared server logic and local Express/WebSocket development server |
+| [`public/`](public/) | Static images and discovery files |
+| [`docs/`](docs/) | Setup, editing, authentication, and architecture guides |
+| [`wiki/`](wiki/) | Source pages for the GitHub wiki |
+
+## Extend the site
+
+For a new page, add its section key to [`src/types.ts`](src/types.ts), route and SEO metadata to [`src/seo/siteMetadata.ts`](src/seo/siteMetadata.ts), and its navigation entry to [`src/navigation/siteNavigation.ts`](src/navigation/siteNavigation.ts). The shared registry feeds navigation surfaces and the editor page list. For a Puck-editable page, also provide a matching JSON template, set `editable: true` in the navigation entry, and add the page ID to the server-side allowlist in [`server/editorApi.ts`](server/editorApi.ts).
+
+For a custom page, colocate its view and data under `src/features/<feature>/`, export the public component from that feature's `index.ts`, and register its renderer in [`src/components/PageContent.tsx`](src/components/PageContent.tsx). Keep access rules at the app/API boundary rather than inside presentation components.
+
+## Documentation
+
+- [Deployment, GitHub Pages, and wiki publishing](DEPLOYMENT.md)
+- [Search and IndexNow](SEARCH_AND_INDEXING.md)
+- [Authentication setup](docs/OIDC_AUTH.md)
+- [Page editor](docs/PAGE_EDITOR.md)
+- [Editor architecture](docs/EDITOR_ARCHITECTURE.md)
+- [Page content guide](docs/page-content-guide.md)
+- [GitHub Pages project guide](https://aartisr.github.io/pcss-robotics/)
+- [Published GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki)
+- [GitHub wiki source pages](wiki/)

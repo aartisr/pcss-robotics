@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/authentication.html" />
+    <link rel="stylesheet" href="site.css" />
+    <title>Authentication | PCSS II Robotics Project Guide</title>
+    <meta name="description" content="Understand PCSS II Robotics broker sign-in, Team access, editor authorization, and session handling." />
+    <meta name="author" content="Aarti S Ravikumar" />
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Authentication | PCSS II Robotics Project Guide" />
+    <meta property="og:description" content="Understand PCSS II Robotics broker sign-in, Team access, editor authorization, and session handling." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/authentication.html" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Authentication | PCSS II Robotics Project Guide" />
+    <meta name="twitter:description" content="Understand PCSS II Robotics broker sign-in, Team access, editor authorization, and session handling." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/authentication.html#webpage","url":"https://aartisr.github.io/pcss-robotics/authentication.html","name":"Authentication | PCSS II Robotics Project Guide","description":"Understand PCSS II Robotics broker sign-in, Team access, editor authorization, and session handling.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="shell header-row">
+      <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./">Overview</a><a href="getting-started.html">Get started</a><a href="architecture.html">Architecture</a><a href="editor.html">Page editor</a><a aria-current="page" href="authentication.html">Authentication</a><a href="deployment.html">Publishing</a><a href="search.html">Search</a><a href="arcade.html">Arcade</a>
+      </nav>
+    </div></header>
+    <main id="main" class="shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Guide home</a><span>/</span><span aria-current="page">Authentication</span></nav>
+      <p class="eyebrow">Identity and access</p>
+      <h1>Sign-in and permissions</h1>
+      <p class="lead">Robotics uses OpenID Connect (OIDC). In shared PCSS Clubs sign-in mode, the central broker authenticates the visitor while this application creates its own session and enforces its own authorization policy.</p>
+
+      <section class="prose" aria-labelledby="access">
+        <h2 id="access">Access rules</h2>
+        <table>
+          <thead><tr><th>Identity</th><th>Team content</th><th>Page editor</th></tr></thead>
+          <tbody>
+            <tr><td>Signed out</td><td>Sign-in required</td><td>Denied</td></tr>
+            <tr><td>Authenticated, verified school-domain member</td><td>Allowed by app policy</td><td>Not automatically allowed</td></tr>
+            <tr><td>Verified address in <code>OIDC_ALLOWED_EMAILS</code></td><td>Allowed</td><td>Allowed</td></tr>
+          </tbody>
+        </table>
+        <p>Editor authorization is checked on the server. A hidden or visible client-side button is not a security boundary.</p>
+
+        <h2 id="configuration">Configure broker mode</h2>
+        <p>Set <code>OIDC_IDENTITY_SOURCE=broker</code> and register a different broker client for each app environment. The redirect URI must exactly match:</p>
+        <pre><code>&lt;OIDC_APP_ORIGIN&gt;/api/auth/callback</code></pre>
+        <table>
+          <thead><tr><th>Server-side setting</th><th>What it controls</th></tr></thead>
+          <tbody>
+            <tr><td><code>OIDC_ISSUER</code></td><td>Exact broker issuer URL. HTTPS is required except for a local broker on <code>localhost</code> or <code>127.0.0.1</code>.</td></tr>
+            <tr><td><code>OIDC_CLIENT_ID</code> / <code>OIDC_CLIENT_SECRET</code></td><td>Client credentials registered with that broker; secret must remain on the server.</td></tr>
+            <tr><td><code>OIDC_CLIENT_AUTH_METHOD</code></td><td>Broker mode requires <code>post</code> (<code>client_secret_post</code>); it is the default.</td></tr>
+            <tr><td><code>OIDC_APP_ORIGIN</code></td><td>Exact app origin without a path. HTTP is allowed only for a local origin.</td></tr>
+            <tr><td><code>OIDC_SESSION_SECRET</code></td><td>32 random bytes encoded as base64url, unique per app environment.</td></tr>
+            <tr><td><code>OIDC_REQUIRED_EMAIL_DOMAIN</code></td><td>Required verified member email domain in broker mode.</td></tr>
+            <tr><td><code>OIDC_ALLOWED_EMAILS</code></td><td>Comma-separated verified addresses authorized to edit and publish.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><p>Keep OIDC secrets and GitHub publishing tokens server-side. Never use a <code>VITE_</code> prefix for a secret or commit a credential.</p></div>
+
+        <h2 id="sessions">Session lifecycle</h2>
+        <ul>
+          <li>The authorization-code flow uses PKCE, state, and nonce validation.</li>
+          <li>The local Robotics session is encrypted and HttpOnly; it expires after eight hours.</li>
+          <li>The temporary OIDC flow cookie expires after five minutes.</li>
+          <li>Broker mode may use a silent <code>prompt=none</code> check when a shared broker session already exists.</li>
+          <li>Signing out of Robotics clears its local session; it does not sign out the broker or other club-site sessions.</li>
+        </ul>
+
+        <h2 id="verify">Verify the configuration</h2>
+        <ol>
+          <li>Check that the configured issuer, client credentials, origin, email domain, and session secret are all present in the server environment.</li>
+          <li>Confirm the broker has the exact callback URI for that environment.</li>
+          <li>Open <code>&lt;app-origin&gt;/api/auth/session</code>. A correctly configured signed-out browser reports <code>configured: true</code> and <code>authenticated: false</code>.</li>
+          <li>Test a member account, an allowlisted editor, a denied account, and local sign-out.</li>
+          <li>Verify a direct publish request is rejected for a non-editor; do not rely only on the UI.</li>
+        </ol>
+        <p>For detailed local/prod setup, diagnostics, and failure reasons, use the source-verified <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">repository authentication guide</a>. See <a href="editor.html">Page Editor</a> for the separate GitHub publishing permission.</p>
+      </section>
+      <p><a href="./">← Back to the project guide</a></p>
+    </main>
+    <footer class="site-footer"><div class="shell">
+      <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
+      <p>Continue to <a href="editor.html">page publishing</a> or <a href="deployment.html">deployment</a>.</p>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+    </div></footer>
+  </body>
+</html>

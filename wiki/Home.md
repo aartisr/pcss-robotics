@@ -1,16 +1,40 @@
-# PCSS II Robotics
+# PCSS II Robotics project wiki
 
-Project documentation for the website associated with [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org/).
+Welcome to the maintainer guide for the PCSS II Robotics website. The [live website](https://www.pcssiirobotics.org/) is the source for current club, learning, and event information; this wiki explains how to work with the website project.
 
-The [official website](https://www.pcssiirobotics.org/) is the source for current team, research, robot, and outreach information. This wiki explains how to develop and maintain the website.
+## Choose a path
 
-Site author: [Aarti S Ravikumar](https://ai-aarti.com/).
+| If you want to… | Start here |
+| --- | --- |
+| Run the app or test a change | [[Local Development]] |
+| Understand where pages and features belong | [[Architecture]] |
+| Edit page copy or publish templates | [[Page Editor]] |
+| Configure sign-in and editor permissions | [[Authentication]] |
+| Deploy the main site, this guide, or the wiki | [[Deployment]] |
+| Update sitemaps or submit IndexNow notifications | [[Search and Indexing]] |
+| Configure or troubleshoot the robotics arcade | [[Arcade]] |
 
-## Guides
+## Project destinations
 
-- [[Local Development]] — install dependencies and run the site locally.
-- [[Deployment]] — Vercel and GitHub Pages setup.
-- [[Search and Indexing]] — canonical URLs, discovery pages, and IndexNow.
-- [[Arcade]] — local and online game modes.
+- **Primary website:** [www.pcssiirobotics.org](https://www.pcssiirobotics.org/)
+- **GitHub Pages companion guide:** [aartisr.github.io/pcss-robotics](https://aartisr.github.io/pcss-robotics/)
+- **Source repository and README:** [aartisr/pcss-robotics](https://github.com/aartisr/pcss-robotics)
+- **Published GitHub wiki:** [Repository wiki](https://github.com/aartisr/pcss-robotics/wiki)
+- **School:** [Pioneer Charter School of Science II](https://saugus.pioneercss.org/)
 
-The GitHub Pages guide is a secondary project entry point. Use the official website when sharing or citing current team content.
+## Which source is authoritative?
+
+- Use the **live website** for current team, public page, and event information.
+- Use the **repository README** for the current project overview, setup, scripts, and source map.
+- Use the repository's focused guides for details that must match implementation: [authentication](https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md), [page editing](https://github.com/aartisr/pcss-robotics/blob/main/docs/PAGE_EDITOR.md), [editor architecture](https://github.com/aartisr/pcss-robotics/blob/main/docs/EDITOR_ARCHITECTURE.md), [deployment](https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md), and [search/indexing](https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md).
+- Use this wiki for short, task-oriented walkthroughs. Each article links back to the full repository guide.
+
+## Navigation
+
+[[Local Development]] · [[Architecture]] · [[Page Editor]] · [[Authentication]] · [[Deployment]] · [[Search and Indexing]] · [[Arcade]]
+
+---
+
+**Back links:** [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Live website](https://www.pcssiirobotics.org/)
+
+**Site author:** [Aarti S Ravikumar](https://ai-aarti.com)

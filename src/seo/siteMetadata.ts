@@ -4,7 +4,7 @@ import { communityEvents } from '../features/events/events';
 export const SITE_URL = 'https://www.pcssiirobotics.org';
 export const AUTHOR = {
   name: 'Aarti S Ravikumar',
-  url: 'https://ai-aarti.com/'
+  url: 'https://ai-aarti.com'
 };
 export const SCHOOL = {
   name: 'Pioneer Charter School of Science II',
@@ -69,7 +69,7 @@ export const SECTION_METADATA: Record<NavSection, SectionMetadata> = {
     title: 'Student Jams & Event History | PCSS II Robotics',
     description: 'Explore Hack Club Haven, Circuit 2026 history, and a game programming starting point with PAT.',
     heading: 'Student-led jams and event history',
-    summary: 'Explore Hack Club Haven, November 14–15, 2026, and the history of Circuit 2026. PCSS II Robotics brings students together through hands-on making and collaboration.',
+    summary: 'Explore Hack Club Haven information, review the history of Circuit 2026, and find a game programming starting point with PAT. Check organizer links for current event details.',
     highlights: ['Hack Club Haven game jam for teens', 'Learn game programming with PAT', 'Circuit 2026 event history']
   },
   arcade: {
@@ -87,6 +87,14 @@ export const SECTION_METADATA: Record<NavSection, SectionMetadata> = {
     heading: 'Meet the PCSS II Robotics team',
     summary: 'Meet students involved with robotics at Pioneer Charter School of Science II in Saugus and explore their team projects and activities.',
     highlights: ['Student team and roles', 'Projects and activities', 'STEM collaboration']
+  },
+  credits: {
+    path: '/credits/',
+    title: 'Credits & Contributors | PCSS II Robotics',
+    description: 'Recognize the students, mentors, and community contributors behind the PCSS II Robotics website and its work.',
+    heading: 'Credits & contributors',
+    summary: 'A growing record of the people whose ideas, time, and care help PCSS II Robotics learn, build, and share.',
+    highlights: ['Student project beginnings', 'Contributors and mentors', 'Community support']
   }
 };
 

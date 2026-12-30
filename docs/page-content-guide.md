@@ -1,5 +1,7 @@
 # Robotics site page guide
 
+**Site author:** [Aarti S Ravikumar](https://ai-aarti.com)
+
 The site serves four groups: students exploring robotics, current team members, families looking for events, and people who may support the team. Each page should answer one useful question and offer a clear next step.
 
 | Page | Main question | Next step |
@@ -26,4 +28,4 @@ The site serves four groups: students exploring robotics, current team members, 
 - Confirm financial and tax details with the school before publishing a sponsorship claim. The site directs contributions through the school.
 - Keep student profiles relevant to the team. Review personal details before publishing them to a signed-in audience.
 
-Puck edits the page templates in `templates/`. Interactive feature modules live in `src/components/`; editing a page introduction in Puck does not change the copy inside those modules. In production, the editor API reads templates from the configured GitHub content branch, so deploy the branch containing a template change before expecting that change on the live site.
+Puck edits page templates in `templates/`. Feature modules such as Credits live under `src/features/`; shared UI and other site components live in `src/components/`. Editing a page introduction in Puck does not change copy inside those modules. When the deployed editor is configured with `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO`, its API reads page JSON from the configured GitHub branch and editor saves commit there. Static discovery HTML is generated at build time, so a deployment is needed to refresh that generated output.

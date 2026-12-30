@@ -1,23 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NavSection } from '../types';
+import type { NavSection } from '../types';
 import { 
   Search, 
   X, 
   ArrowRight, 
   Bot, 
-  Compass, 
-  Activity, 
-  HeartHandshake, 
   Sparkles, 
-  Gamepad2, 
-  Users, 
   GraduationCap, 
   Download, 
-  Cpu, 
   Check, 
   Command,
-  BookOpen,
 } from 'lucide-react';
+import { PALETTE_NAVIGATION_ITEMS } from '../navigation/siteNavigation';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -36,7 +30,8 @@ interface PaletteItem {
   title: string;
   subtitle: string;
   icon: React.ReactNode;
-  keywords: string[];
+  keywords: readonly string[];
+  requiresAuth?: boolean;
   action: () => void;
 }
 
@@ -56,80 +51,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   const items: PaletteItem[] = [
-    // Navigation
-    {
-      id: 'nav-home',
-      category: 'Navigation',
-      title: 'Home overview',
-      subtitle: 'Meet the team and explore what we build',
-      icon: <Cpu className="w-4 h-4 text-cyan-400" />,
-      keywords: ['home', 'overview', 'kraken', 'stats', 'mission', 'about'],
-      action: () => onNavigate('home')
-    },
-    {
-      id: 'nav-research',
-      category: 'Navigation',
-      title: 'Robotics learning lab',
-      subtitle: 'Explore mecanum drive motion',
-      icon: <BookOpen className="w-4 h-4 text-cyan-400" />,
-      keywords: ['research', 'learning', 'kinematics', 'mecanum', 'calculator', 'wheel speed'],
-      action: () => onNavigate('research')
-    },
-    {
-      id: 'nav-robots',
-      category: 'Navigation',
-      title: 'Robot engineering',
-      subtitle: 'Explore the decisions behind a robot design',
-      icon: <Compass className="w-4 h-4 text-cyan-400" />,
-      keywords: ['robots', 'cad', 'onshape', 'hardware', 'subsystems', 'slides'],
-      action: () => onNavigate('robots')
-    },
-    {
-      id: 'nav-simulator',
-      category: 'Navigation',
-      title: 'Autonomous simulator',
-      subtitle: 'See how waypoints shape a path',
-      icon: <Activity className="w-4 h-4 text-cyan-400" />,
-      keywords: ['simulator', 'autonomous', 'telemetry', 'field', 'roadrunner', 'otos'],
-      action: () => onNavigate('simulator')
-    },
-    {
-      id: 'nav-sponsors',
-      category: 'Navigation',
-      title: 'Support student robotics',
-      subtitle: 'Explore ways to help and contact the school',
-      icon: <HeartHandshake className="w-4 h-4 text-purple-400" />,
-      keywords: ['sponsor', 'support', 'donate', 'mentor', 'corporate'],
-      action: () => onNavigate('sponsors')
-    },
-    {
-      id: 'nav-outreach',
-      category: 'Navigation',
-      title: 'Hack Club Haven, jams & event history',
-      subtitle: 'Upcoming game jam and the Circuit 2026 archive',
-      icon: <Sparkles className="w-4 h-4 text-emerald-400" />,
-      keywords: ['outreach', 'haven', 'hack club', 'game jam', 'circuit', 'events', 'history'],
-      action: () => onNavigate('outreach')
-    },
-    {
-      id: 'nav-arcade',
-      category: 'Navigation',
-      title: 'Robotics arcade',
-      subtitle: 'Try a playful robot driving simulation',
-      icon: <Gamepad2 className="w-4 h-4 text-amber-400" />,
-      keywords: ['arcade', 'game', 'play', 'drive', 'teleop', 'sample'],
-      action: () => onNavigate('arcade')
-    },
-    {
-      id: 'nav-team',
-      category: 'Navigation',
-      title: 'Team and ways to participate',
-      subtitle: 'Explore club activities and how to get involved',
-      icon: <Users className="w-4 h-4 text-slate-300" />,
-      keywords: ['team', 'members', 'roster', 'students', 'mentors', 'leads'],
-      action: () => onNavigate('team')
-    },
-
+    ...PALETTE_NAVIGATION_ITEMS.map(item => {
+      const Icon = item.icon;
+      return {
+        id: `nav-${item.section}`,
+        category: 'Navigation' as const,
+        title: item.paletteTitle,
+        subtitle: item.description,
+        icon: <Icon className="w-4 h-4 text-cyan-400" />,
+        keywords: item.keywords,
+        requiresAuth: item.requiresAuth,
+        action: () => onNavigate(item.section),
+      };
+    }),
     // Actions
     {
       id: 'action-student',
@@ -171,7 +105,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   // Filter items based on query
   const filtered = items.filter((item) => {
-    if (!isAuthenticated && item.id === 'nav-team') return false;
+    if (!isAuthenticated && item.requiresAuth) return false;
     if (!query.trim()) return true;
     const q = query.toLowerCase();
     return (

@@ -5,20 +5,16 @@ import { AccountMenu } from './AccountMenu';
 import { editorHref, PAGE_LABELS } from '../editor/pageRegistry';
 import {
   HeartHandshake,
-  Users,
   Menu,
   X,
-  Activity,
   GraduationCap,
   Search,
   ChevronDown,
   CheckCircle2,
-  Gamepad2,
-  BookOpen,
-  Compass,
   ArrowLeft,
   Pencil
 } from 'lucide-react';
+import { MORE_NAVIGATION_ITEMS, PRIMARY_NAVIGATION_ITEMS } from '../navigation/siteNavigation';
 
 const SCHOOL_CLUBS_URL = 'https://saugus.pioneercss.org/apps/departments/clubs.jsp';
 
@@ -107,59 +103,9 @@ export const Navigation: React.FC<NavigationProps> = ({
   }, []);
 
   // Primary navigation links across desktop (spacious & guaranteed zero overlap)
-  const primaryNavItems: { id: NavSection; label: string; shortLabel: string; badge?: string; highlight?: boolean }[] = [
-    { id: 'home', label: 'Home', shortLabel: 'Home' },
-    ...(isAuthenticated ? [{ id: 'team' as const, label: 'Team', shortLabel: 'Team' }] : []),
-    { id: 'outreach', label: 'Jams & Events', shortLabel: 'Events', highlight: true }
-  ];
-
-  // Secondary sections accessible via More dropdown
-  const secondaryNavItems: {
-    id: NavSection;
-    label: string;
-    desc: string;
-    icon: React.ReactNode;
-    badge?: string;
-  }[] = [
-    {
-      id: 'research',
-      label: 'Robotics Learning Lab',
-      desc: 'Explore mecanum drive with an interactive calculator',
-      icon: <BookOpen className="w-4 h-4 text-amber-400" />,
-    },
-    {
-      id: 'robots',
-      label: 'Robot Engineering',
-      desc: 'Explore drive systems, mechanisms, and sensors',
-      icon: <Compass className="w-4 h-4 text-sky-400" />,
-    },
-    {
-      id: 'simulator',
-      label: 'Autonomous Simulator',
-      desc: 'Try an interactive path planning simulation',
-      icon: <Activity className="w-4 h-4 text-emerald-400" />
-    },
-    {
-      id: 'sponsors',
-      label: 'Sponsorship',
-      desc: 'Sponsor student builds, events, and learning',
-      icon: <HeartHandshake className="w-4 h-4 text-amber-400" />
-    },
-    {
-      id: 'arcade',
-      label: 'Autonomous Flight & Drive Arena',
-      desc: 'Interactive robotics simulator & teleoperation mini-game',
-      icon: <Gamepad2 className="w-4 h-4 text-purple-400" />
-    }
-  ];
-
-  const isSecondaryActive = [
-    'research',
-    'robots',
-    'simulator',
-    'sponsors',
-    'arcade'
-  ].includes(activeSection);
+  const primaryNavItems = PRIMARY_NAVIGATION_ITEMS.filter(item => !item.requiresAuth || isAuthenticated);
+  const secondaryNavItems = MORE_NAVIGATION_ITEMS;
+  const isSecondaryActive = secondaryNavItems.some(item => item.section === activeSection);
 
   return (
     <>
@@ -204,11 +150,11 @@ export const Navigation: React.FC<NavigationProps> = ({
           {/* The full navigation appears only when the brand and actions fit beside it. */}
           <nav className="hidden xl:flex items-center justify-center gap-1 min-w-0 flex-1 px-2" aria-label="Main Navigation">
             {primaryNavItems.map((item) => {
-              const isActive = activeSection === item.id;
+              const isActive = activeSection === item.section;
               return (
                 <button
-                  key={item.id}
-                  onClick={() => { onNavigate(item.id); setMoreMenuOpen(false); }}
+                  key={item.section}
+                  onClick={() => { onNavigate(item.section); setMoreMenuOpen(false); }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                     isActive
@@ -221,11 +167,6 @@ export const Navigation: React.FC<NavigationProps> = ({
                   )}
                   <span className="hidden xl:inline">{item.label}</span>
                   <span className="xl:hidden">{item.shortLabel}</span>
-                  {item.badge && (
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-amber-950 text-amber-300 border border-amber-600/40">
-                      {item.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -253,35 +194,31 @@ export const Navigation: React.FC<NavigationProps> = ({
                   className="absolute left-1/2 -translate-x-1/2 mt-2 w-80 rounded-2xl bg-[#0b1e3b] border border-[#1d3e70] shadow-2xl shadow-black/90 backdrop-blur-2xl p-2 z-[100] animate-in fade-in slide-in-from-top-2 duration-150"
                 >
                   <div className="space-y-1">
-                    {secondaryNavItems.map((sec) => (
-                      <button
-                        key={sec.id}
-                        onClick={() => {
-                          onNavigate(sec.id);
-                          setMoreMenuOpen(false);
-                        }}
-                        className={`w-full flex items-start gap-3 p-2.5 rounded-xl text-left transition ${
-                          activeSection === sec.id
-                            ? 'bg-sky-950/90 text-sky-300 border border-sky-500/40'
-                            : 'hover:bg-white/[0.06] text-slate-200 hover:text-white'
-                        }`}
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#071326] border border-white/10 shrink-0 mt-0.5">
-                          {sec.icon}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="font-semibold text-xs text-white">{sec.label}</span>
-                            {sec.badge && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-950/90 text-amber-300 border border-amber-600/40 shrink-0">
-                                {sec.badge}
-                              </span>
-                            )}
+                    {secondaryNavItems.map((sec) => {
+                      const Icon = sec.icon;
+                      return (
+                        <button
+                          key={sec.section}
+                          onClick={() => {
+                            onNavigate(sec.section);
+                            setMoreMenuOpen(false);
+                          }}
+                          className={`w-full flex items-start gap-3 p-2.5 rounded-xl text-left transition ${
+                            activeSection === sec.section
+                              ? 'bg-sky-950/90 text-sky-300 border border-sky-500/40'
+                              : 'hover:bg-white/[0.06] text-slate-200 hover:text-white'
+                          }`}
+                        >
+                          <div className="p-1.5 rounded-lg bg-[#071326] border border-white/10 shrink-0 mt-0.5">
+                            <Icon className="w-4 h-4" aria-hidden="true" />
                           </div>
-                          <div className="text-[11px] text-slate-300 leading-snug">{sec.desc}</div>
-                        </div>
-                      </button>
-                    ))}
+                          <div className="flex-1 min-w-0">
+                            <div className="font-semibold text-xs text-white">{sec.label}</div>
+                            <div className="text-[11px] text-slate-300 leading-snug">{sec.description}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <div className="mt-2 pt-2 border-t border-white/[0.08] px-1 pb-1">
@@ -353,7 +290,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
         {isAuthenticated && <div className="px-3 pb-2 sm:px-6 md:hidden"><AccountMenu user={user} canEdit={canEdit} onSwitchAccount={onSwitchAccount} onSignOut={onSignOut} mobileFullWidth /></div>}
 
-        {isAuthenticated && canEdit && (
+        {isAuthenticated && canEdit && activeSection !== 'credits' && (
           <div className="border-t border-sky-400/20 bg-[#0c2845]" aria-label="Editor tools">
             <div className="mx-auto flex h-11 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
               <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-sky-100">
@@ -421,14 +358,14 @@ export const Navigation: React.FC<NavigationProps> = ({
 
               {primaryNavItems.map((item) => (
                 <button
-                  key={item.id}
+                  key={item.section}
                   onClick={() => {
-                    onNavigate(item.id);
+                    onNavigate(item.section);
                     setMobileMenuOpen(false);
                   }}
-                  aria-current={activeSection === item.id ? 'page' : undefined}
+                  aria-current={activeSection === item.section ? 'page' : undefined}
                   className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition min-h-[48px] ${
-                    activeSection === item.id
+                    activeSection === item.section
                       ? 'bg-sky-950 text-sky-200 border border-sky-500/50'
                       : 'text-slate-200 hover:bg-[#0b1e3b]'
                   }`}
@@ -437,14 +374,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                     {item.highlight && <span className="w-2 h-2 rounded-full bg-amber-400" />}
                     <span>{item.label}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {item.badge && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950 text-amber-300 border border-amber-600/40">
-                        {item.badge}
-                      </span>
-                    )}
-                    {activeSection === item.id && <CheckCircle2 className="w-4 h-4 text-sky-400" aria-hidden="true" />}
-                  </div>
+                  {activeSection === item.section && <CheckCircle2 className="w-4 h-4 text-sky-400" aria-hidden="true" />}
                 </button>
               ))}
 
@@ -452,27 +382,30 @@ export const Navigation: React.FC<NavigationProps> = ({
                 Explore more
               </div>
 
-              {secondaryNavItems.map((sec) => (
-                <button
-                  key={sec.id}
-                  onClick={() => {
-                    onNavigate(sec.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  aria-current={activeSection === sec.id ? 'page' : undefined}
-                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition min-h-[48px] ${
-                    activeSection === sec.id
-                      ? 'bg-sky-950 text-sky-200 border border-sky-500/50'
-                      : 'text-slate-200 hover:bg-[#0b1e3b]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    {sec.icon}
-                    <span>{sec.label}</span>
-                  </div>
-                  {activeSection === sec.id && <CheckCircle2 className="w-4 h-4 text-sky-400" aria-hidden="true" />}
-                </button>
-              ))}
+              {secondaryNavItems.map((sec) => {
+                const Icon = sec.icon;
+                return (
+                  <button
+                    key={sec.section}
+                    onClick={() => {
+                      onNavigate(sec.section);
+                      setMobileMenuOpen(false);
+                    }}
+                    aria-current={activeSection === sec.section ? 'page' : undefined}
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition min-h-[48px] ${
+                      activeSection === sec.section
+                        ? 'bg-sky-950 text-sky-200 border border-sky-500/50'
+                        : 'text-slate-200 hover:bg-[#0b1e3b]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                      <span>{sec.label}</span>
+                    </div>
+                    {activeSection === sec.section && <CheckCircle2 className="w-4 h-4 text-sky-400" aria-hidden="true" />}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Mobile CTAs */}

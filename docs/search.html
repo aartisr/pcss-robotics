@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/search.html" />
+    <link rel="stylesheet" href="site.css" />
+    <title>Search and Indexing | PCSS II Robotics Project Guide</title>
+    <meta name="description" content="Understand canonical routes, generated sitemaps, and safe IndexNow submission for the site and guide." />
+    <meta name="author" content="Aarti S Ravikumar" />
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Search and Indexing | PCSS II Robotics Project Guide" />
+    <meta property="og:description" content="Understand canonical routes, generated sitemaps, and safe IndexNow submission for the site and guide." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/search.html" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Search and Indexing | PCSS II Robotics Project Guide" />
+    <meta name="twitter:description" content="Understand canonical routes, generated sitemaps, and safe IndexNow submission for the site and guide." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/search.html#webpage","url":"https://aartisr.github.io/pcss-robotics/search.html","name":"Search and Indexing | PCSS II Robotics Project Guide","description":"Understand canonical routes, generated sitemaps, and safe IndexNow submission for the site and guide.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="shell header-row">
+      <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./">Overview</a><a href="getting-started.html">Get started</a><a href="architecture.html">Architecture</a><a href="editor.html">Page editor</a><a href="authentication.html">Authentication</a><a href="deployment.html">Publishing</a><a aria-current="page" href="search.html">Search</a><a href="arcade.html">Arcade</a>
+      </nav>
+    </div></header>
+    <main id="main" class="shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Guide home</a><span>/</span><span aria-current="page">Search and indexing</span></nav>
+      <p class="eyebrow">Discovery and canonical URLs</p>
+      <h1>Keep search signals accurate</h1>
+      <p class="lead">Route metadata creates the public page titles, canonical URLs, structured data, and the build-generated sitemap. IndexNow is a notification mechanism, not a promise of search indexing.</p>
+
+      <section class="prose" aria-labelledby="sources">
+        <h2 id="sources">Know which file is the source</h2>
+        <ul>
+          <li><code>src/seo/siteMetadata.ts</code> defines canonical route paths, titles, summaries, and discovery highlights.</li>
+          <li><code>templates/&lt;page&gt;.json</code> supplies editable page title and description where applicable.</li>
+          <li><code>scripts/generate-discovery-pages.ts</code> creates the deployed route HTML and <code>dist/sitemap.xml</code>.</li>
+          <li><code>public/sitemap.xml</code> is the default local input to the IndexNow script. Keep it aligned with indexable routes.</li>
+          <li><code>docs/sitemap.xml</code> belongs to the separate GitHub Pages companion guide.</li>
+        </ul>
+        <p>Do not edit generated files under <code>dist/</code> as source. Add or change the route metadata first, then build and check generated output.</p>
+
+        <h2 id="primary-indexnow">Submit primary-site URLs</h2>
+        <p>Build and preview the route-derived sitemap before sending a request:</p>
+        <pre><code>npm run build
+npm run indexnow -- --sitemap dist/sitemap.xml --dry-run</code></pre>
+        <p>After the website and its key file are deployed, submit the same sitemap:</p>
+        <pre><code>npm run indexnow -- --sitemap dist/sitemap.xml</code></pre>
+        <p>The script validates that sitemap URLs share one HTTPS host, deduplicates entries, checks the public key file, batches requests, and retries transient failures. It expects HTTP 200 or 202 to count as accepted; acceptance does not guarantee indexing.</p>
+        <p>If the primary key file has not been created, run <code>npm run indexnow -- --init-key</code>, commit the generated public key file, and deploy it before submitting. Read all options with <code>npm run indexnow -- --help</code>.</p>
+
+        <h2 id="pages-indexnow">Submit the GitHub Pages guide</h2>
+        <p>Submit the companion guide separately from the Vercel domain. Its key file and sitemap are scoped to the GitHub Pages repository path:</p>
+        <pre><code>npm run indexnow -- \
+  --sitemap docs/sitemap.xml \
+  --key-file docs/d141232f237190f38691eb991d368c7f.txt \
+  --key-location https://aartisr.github.io/pcss-robotics/d141232f237190f38691eb991d368c7f.txt</code></pre>
+        <p>Run this after the Pages workflow publishes both the sitemap and key file. The `--key-location` path must remain on the same host and cover every submitted guide URL.</p>
+
+        <h2 id="expectations">Set realistic expectations</h2>
+        <ul>
+          <li>Accurate titles, descriptions, canonical URLs, useful content, and crawlable HTML matter more than repeated submission.</li>
+          <li>Submit after publishing meaningful route changes; do not repeatedly submit unchanged URLs.</li>
+          <li>LLM text files are optional discovery aids, not a replacement for accessible HTML.</li>
+          <li>IndexNow notifies participating search engines and cannot guarantee crawl or ranking.</li>
+        </ul>
+        <p>For detailed options and failure behavior, see the repository's <a href="https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md">Search and Indexing guide</a>.</p>
+      </section>
+      <p><a href="./">← Back to the project guide</a></p>
+    </main>
+    <footer class="site-footer"><div class="shell">
+      <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
+      <p>Need to publish first? Read <a href="deployment.html">deployment</a>. Need the route source? Read <a href="architecture.html">architecture</a>.</p>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+    </div></footer>
+  </body>
+</html>

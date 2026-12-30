@@ -21,7 +21,7 @@ const required = [
 const forbidden = /github\.com\/(?!(?:sponsors\/|uuidjs\/uuid(?:[/?#`"'\s<>]|$)|puleos\/object-hash(?:[/?#`"'\s<>]|$)|dominictarr\/crypto-browserify(?:[/?#`"'\s<>]|$)|aartisr\/pcss-robotics(?:[/?#"'\s<>]|$)))[^/\s"'<>]+\/[^/\s"'<>]+/i;
 const textExtensions = /\.(?:html|js|css|json|txt|xml)$/;
 const siteUrl = 'https://www.pcssiirobotics.org';
-const author = { name: 'Aarti S Ravikumar', url: 'https://ai-aarti.com/' };
+const author = { name: 'Aarti S Ravikumar', url: 'https://ai-aarti.com' };
 const school = { name: 'Pioneer Charter School of Science II', url: 'https://saugus.pioneercss.org/' };
 
 for (const file of required) {

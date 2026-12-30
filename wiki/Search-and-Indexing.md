@@ -1,25 +1,61 @@
+[[Home]] · [[Local Development]] · [[Architecture]] · [[Page Editor]] · [[Authentication]] · [[Deployment]] · [[Arcade]]
+
 # Search and indexing
 
-The primary site is [www.pcssiirobotics.org](https://www.pcssiirobotics.org/). Page titles, descriptions, structured data, `robots.txt`, and `sitemap.xml` are generated for that domain. The distinct GitHub Pages companion guide has its own canonical URL, sitemap, and IndexNow key file under `/pcss-robotics/`.
+This guide explains where search metadata comes from and how to preview IndexNow submissions. Correct source metadata and crawlable pages come first; IndexNow is only a notification.
 
-Every generated page links [Aarti S Ravikumar](https://ai-aarti.com/) as site author and [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org/) as the school. Shared structured data connects the club publisher to the school. The production build verifies these links and relationships on every page.
+## Sources of truth
 
-Search engines can read a page-specific title, summary, canonical URL, and internal navigation directly from the generated HTML, before JavaScript runs. `llms.txt` and `llms-full.txt` offer optional plain-text guides; they are not required for Google Search or its AI features. Helpful, accurate page content and crawlable HTML remain the priority.
+| File or command | Role |
+| --- | --- |
+| `src/seo/siteMetadata.ts` | Canonical paths, page titles/descriptions, and discovery summaries. |
+| `templates/<page>.json` | Editable page title/description and Puck data. |
+| `scripts/generate-discovery-pages.ts` | Generates route HTML and `dist/sitemap.xml` during build. |
+| `public/sitemap.xml` | Default local sitemap input for `npm run indexnow`; keep it aligned with indexable routes. |
+| `docs/sitemap.xml` | Sitemap for the separate GitHub Pages project guide. |
+| `public/robots.txt`, `public/llms.txt`, `public/llms-full.txt` | Optional discovery resources for the primary site. |
 
-## IndexNow
+Do not edit generated files under `dist/` as source. Update metadata/templates, build, and inspect generated output instead.
 
-After a deployment updates canonical pages, preview the submission:
+## Preview and submit the primary site's routes
+
+Build first, then preview the route-derived sitemap without network requests:
 
 ```sh
-npm run indexnow -- --dry-run
+npm run build
+npm run indexnow -- --sitemap dist/sitemap.xml --dry-run
 ```
 
-Then submit the URLs in `public/sitemap.xml`:
+After the website and its key file are deployed, submit:
 
 ```sh
-npm run indexnow
+npm run indexnow -- --sitemap dist/sitemap.xml
 ```
 
-The IndexNow key file must be live on the canonical domain before submission. See `INDEXNOW.md` in the project for the full setup and options. IndexNow notifies participating search engines but does not guarantee indexing.
+The script validates that sitemap URLs are HTTPS and share a host, removes duplicate URLs, checks the public key file, batches requests, and retries transient network/rate-limit/server failures. IndexNow's HTTP 200 or 202 acceptance does not guarantee indexing.
 
-The GitHub Pages guide is submitted separately using `docs/sitemap.xml` and its key file under `/pcss-robotics/`. The project `INDEXNOW.md` includes the exact command.
+If no primary-site key file exists, create one with `npm run indexnow -- --init-key`, commit it, and deploy it before submission. Run `npm run indexnow -- --help` for all options. `--skip-key-verification` is only a workaround for a blocked live-key fetch; local file and host/scope checks still apply.
+
+## Submit the companion guide separately
+
+Do not mix URLs from the Vercel host and GitHub Pages in one submission. After Pages has deployed its sitemap and key file, run:
+
+```sh
+npm run indexnow -- \
+  --sitemap docs/sitemap.xml \
+  --key-file docs/d141232f237190f38691eb991d368c7f.txt \
+  --key-location https://aartisr.github.io/pcss-robotics/d141232f237190f38691eb991d368c7f.txt
+```
+
+The Pages key location is scoped to `/pcss-robotics/` and must cover every URL in the Pages sitemap. See the [official IndexNow documentation](https://www.indexnow.org/documentation) for protocol details.
+
+## Good search hygiene
+
+- Keep page titles, summaries, canonical URLs, and visible page content consistent.
+- Add/remove indexable routes in metadata and keep the committed primary sitemap aligned.
+- Submit after meaningful content/route changes, not repeatedly for unchanged pages.
+- Treat `llms.txt` as optional orientation, not as a substitute for useful HTML or search engine requirements.
+
+**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository search guide](https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md) · [Live website](https://www.pcssiirobotics.org/)
+
+**Site author:** [Aarti S Ravikumar](https://ai-aarti.com)

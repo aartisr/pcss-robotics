@@ -3,7 +3,7 @@
 > Student robotics projects, technical notes, simulations, and STEM outreach associated with Pioneer Charter School of Science II (PCSS II) in Saugus, Massachusetts.
 
 Website: https://www.pcssiirobotics.org/
-Site author: [Aarti S Ravikumar](https://ai-aarti.com/)
+Site author: [Aarti S Ravikumar](https://ai-aarti.com)
 School: [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org/)
 
 ## Start here
@@ -12,11 +12,12 @@ School: [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneerc
 - [Robotics learning lab](https://www.pcssiirobotics.org/research/): Interactive mecanum drive model with educational wheel speed estimates.
 - [Robot engineering and CAD](https://www.pcssiirobotics.org/robots/): Designs, mechanisms, and robot histories.
 - [Autonomous simulator](https://www.pcssiirobotics.org/simulator/): Educational path planning and control interactions.
-- [Jams and events](https://www.pcssiirobotics.org/outreach/): Hack Club Haven details, a PAT game programming link, and Circuit 2026 history.
+- [Jams and events](https://www.pcssiirobotics.org/outreach/): Event information, a PAT game programming link, and Circuit 2026 history.
 - [Sponsorship](https://www.pcssiirobotics.org/sponsors/): Ways to support student robotics and request current documentation from the school.
 - [Robotics arcade](https://www.pcssiirobotics.org/arcade/): Interactive robot driving game.
 - [PAT game programming](https://pat.pcssiirobotics.org/): A learning resource linked from the homepage and footer beyond the jam.
 - [Team and author](https://www.pcssiirobotics.org/team/): Ways to participate, school contact information, and the author's portfolio.
+- [Credits and contributors](https://www.pcssiirobotics.org/credits/): Project beginnings and contributor acknowledgments.
 
 For a longer plain-text overview, see https://www.pcssiirobotics.org/llms-full.txt.
 

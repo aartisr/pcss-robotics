@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/architecture.html" />
+    <link rel="stylesheet" href="site.css" />
+    <title>Architecture | PCSS II Robotics Project Guide</title>
+    <meta name="description" content="Understand the route, navigation, content, editor, feature, and server boundaries in PCSS II Robotics." />
+    <meta name="author" content="Aarti S Ravikumar" />
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Architecture | PCSS II Robotics Project Guide" />
+    <meta property="og:description" content="Understand the route, navigation, content, editor, feature, and server boundaries in PCSS II Robotics." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/architecture.html" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Architecture | PCSS II Robotics Project Guide" />
+    <meta name="twitter:description" content="Understand the route, navigation, content, editor, feature, and server boundaries in PCSS II Robotics." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/architecture.html#webpage","url":"https://aartisr.github.io/pcss-robotics/architecture.html","name":"Architecture | PCSS II Robotics Project Guide","description":"Understand the route, navigation, content, editor, feature, and server boundaries in PCSS II Robotics.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="shell header-row">
+      <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./">Overview</a><a href="getting-started.html">Get started</a><a aria-current="page" href="architecture.html">Architecture</a><a href="editor.html">Page editor</a><a href="authentication.html">Authentication</a><a href="deployment.html">Publishing</a><a href="search.html">Search</a><a href="arcade.html">Arcade</a>
+      </nav>
+    </div></header>
+    <main id="main" class="shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Guide home</a><span>/</span><span aria-current="page">Architecture</span></nav>
+      <p class="eyebrow">How the project fits together</p>
+      <h1>Architecture and extension points</h1>
+      <p class="lead">The site separates shared navigation and route metadata, editable page data, interactive features, and server-side access checks. Follow those boundaries when extending it so changes remain reusable and easy to review.</p>
+
+      <section class="prose" aria-labelledby="map">
+        <h2 id="map">Project map</h2>
+        <table>
+          <thead><tr><th>Path</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><code>src/App.tsx</code></td><td>Application shell and route/page selection.</td></tr>
+            <tr><td><code>src/types.ts</code></td><td>Shared route section type.</td></tr>
+            <tr><td><code>src/seo/siteMetadata.ts</code></td><td>Canonical paths, page metadata, and discovery-page inputs.</td></tr>
+            <tr><td><code>src/navigation/siteNavigation.ts</code></td><td>Labels, icons, and placement for shared navigation surfaces; its <code>editable</code> flag contributes to the Puck page list.</td></tr>
+            <tr><td><code>src/components/PageContent.tsx</code></td><td>Custom page rendering separated from the main app shell.</td></tr>
+            <tr><td><code>src/features/</code></td><td>Feature-specific UI and domain data, organized by feature.</td></tr>
+            <tr><td><code>src/editor/</code></td><td>Puck configuration, page registry, and editor plugins.</td></tr>
+            <tr><td><code>templates/</code></td><td>Persisted JSON for Puck-editable pages and discovery metadata for custom pages.</td></tr>
+            <tr><td><code>server/editorApi.ts</code></td><td>Server-side page-data access, save validation, and editor authorization.</td></tr>
+            <tr><td><code>api/</code> and <code>server/</code></td><td>Vercel handlers and shared authentication/server behavior.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="new-page">Add a page safely</h2>
+        <ol>
+          <li>Add the route key to <code>src/types.ts</code>.</li>
+          <li>Add its path, title, description, and discovery content to <code>src/seo/siteMetadata.ts</code>.</li>
+          <li>Add the page's label, icon, and navigation placement to <code>src/navigation/siteNavigation.ts</code>.</li>
+          <li>For a custom page, put its view and data in a feature module, export its component from the feature entry point, then register it in <code>src/components/PageContent.tsx</code>.</li>
+          <li>For an editable page, add a matching JSON file under <code>templates/</code>, mark it <code>editable: true</code>, and add its ID to the allowlist in <code>server/editorApi.ts</code>.</li>
+          <li>Run lint, tests, and build; verify the route, navigation surfaces, access rules, and generated sitemap as applicable.</li>
+        </ol>
+        <div class="callout"><p>The navigation registry derives the editor page list, but the server API has a separate page-ID allowlist. Update both for a new editable page; a navigation entry alone does not grant API access.</p></div>
+
+        <h2 id="plugins">Extend the editor with a plugin</h2>
+        <p>Editor blocks are assembled by <code>createPageConfig</code> from core plugins plus optional extensions. Each plugin provides a unique stable ID, one category, and a component map. Shared safe-link and layout primitives are available under <code>src/editor/core/</code>.</p>
+        <p>Keep persisted component names and field names stable. Existing JSON templates are the editor/API/rendering contract; changing a field may require a data migration.</p>
+        <p>See the full <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/EDITOR_ARCHITECTURE.md">editor plugin guide</a> for the current TypeScript interface and example.</p>
+
+        <h2 id="feature-modules">Feature modules</h2>
+        <p>Keep feature UI and domain data together where practical, and reuse shared primitives instead of copying them. The Credits page is a static custom-page example: its view/data live in <code>src/features/credits/</code>, while <code>templates/credits.json</code> provides discovery metadata.</p>
+        <p>Do not put authorization decisions inside presentational components. Enforce access at the app/API boundary, with server-side checks for protected reads and writes.</p>
+      </section>
+      <p><a href="./">← Back to the project guide</a></p>
+    </main>
+    <footer class="site-footer"><div class="shell">
+      <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
+      <p>Continue with <a href="editor.html">page editing</a>, <a href="deployment.html">deployment</a>, or the <a href="getting-started.html">local setup</a>.</p>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+    </div></footer>
+  </body>
+</html>

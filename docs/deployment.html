@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/deployment.html" />
+    <link rel="stylesheet" href="site.css" />
+    <title>Deployment and Publishing | PCSS II Robotics Project Guide</title>
+    <meta name="description" content="Deploy the primary Vercel site, publish this GitHub Pages guide, and synchronize the GitHub wiki." />
+    <meta name="author" content="Aarti S Ravikumar" />
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Deployment and Publishing | PCSS II Robotics Project Guide" />
+    <meta property="og:description" content="Deploy the primary Vercel site, publish this GitHub Pages guide, and synchronize the GitHub wiki." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/deployment.html" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Deployment and Publishing | PCSS II Robotics Project Guide" />
+    <meta name="twitter:description" content="Deploy the primary Vercel site, publish this GitHub Pages guide, and synchronize the GitHub wiki." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/deployment.html#webpage","url":"https://aartisr.github.io/pcss-robotics/deployment.html","name":"Deployment and Publishing | PCSS II Robotics Project Guide","description":"Deploy the primary Vercel site, publish this GitHub Pages guide, and synchronize the GitHub wiki.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="shell header-row">
+      <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./">Overview</a><a href="getting-started.html">Get started</a><a href="architecture.html">Architecture</a><a href="editor.html">Page editor</a><a href="authentication.html">Authentication</a><a aria-current="page" href="deployment.html">Publishing</a><a href="search.html">Search</a><a href="arcade.html">Arcade</a>
+      </nav>
+    </div></header>
+    <main id="main" class="shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Guide home</a><span>/</span><span aria-current="page">Publishing</span></nav>
+      <p class="eyebrow">Release checklist</p>
+      <h1>Deploy the site and publish its guides</h1>
+      <p class="lead">This repository has three publishing destinations with different purposes: Vercel hosts the primary website, GitHub Pages hosts this companion guide, and the GitHub wiki hosts short maintainer articles.</p>
+
+      <section class="prose" aria-labelledby="vercel">
+        <h2 id="vercel">Primary website: Vercel</h2>
+        <ol>
+          <li>Keep the Vercel project root at the repository root.</li>
+          <li>Use Node.js 22.12 or newer in the Node 22 release line.</li>
+          <li>Run <code>npm ci</code>, <code>npm run lint</code>, <code>npm test</code>, and <code>npm run build</code>.</li>
+          <li>Vercel uses <code>vercel.json</code> to build with <code>npm run build</code> and serve <code>dist/</code>.</li>
+          <li>Set required authentication values in Vercel's server-side environment. Configure GitHub content credentials only if deployed editors need to publish templates.</li>
+          <li>After deployment, verify the live routes, authentication session endpoint, and any enabled online service.</li>
+        </ol>
+        <p>The canonical public site is <a href="https://www.pcssiirobotics.org/">www.pcssiirobotics.org</a>. The standalone local <code>server.ts</code> process is not deployed by the Vercel static-site build.</p>
+        <p>See the repository's <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">deployment guide</a> and <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">authentication guide</a> for current configuration details.</p>
+
+        <h2 id="pages">GitHub Pages: companion project guide</h2>
+        <p>The workflow at <code>.github/workflows/pages.yml</code> uploads <code>docs/</code>. It runs after changes to <code>docs/</code> or the workflow on <code>main</code>, and can also be started manually.</p>
+        <ol>
+          <li>In repository <strong>Settings → Pages</strong>, choose <strong>GitHub Actions</strong> as the deployment source.</li>
+          <li>Push the guide changes to <code>main</code>, or choose <strong>Actions → Publish GitHub Pages → Run workflow</strong>.</li>
+          <li>Wait for the workflow to finish, then open the deployment URL it reports.</li>
+          <li>Check the guide's home page, navigation links, canonical metadata, and sitemap.</li>
+        </ol>
+        <p>The expected companion URL is <a href="https://aartisr.github.io/pcss-robotics/">aartisr.github.io/pcss-robotics</a>. Keep the primary robotics domain on Vercel.</p>
+
+        <h2 id="wiki">GitHub wiki</h2>
+        <p>Markdown source pages in <code>wiki/</code> are kept in the main repository; GitHub stores the published wiki in a separate repository.</p>
+        <ol>
+          <li>Enable Wikis under repository <strong>Settings → General → Features</strong>.</li>
+          <li>Open the Wiki tab and create the first Home page if the wiki repository has not been initialized.</li>
+          <li>Authenticate GitHub access in the current environment.</li>
+          <li>From the main repository root, run:</li>
+        </ol>
+        <pre><code>bash scripts/publish-wiki.sh</code></pre>
+        <p>The script derives the wiki remote from <code>origin</code>, copies the local <code>wiki/*.md</code> pages, commits changes, and pushes them. It does not delete remote pages absent from the local source.</p>
+
+        <h2 id="backlinks">Close the loop after publishing</h2>
+        <ul>
+          <li>Link between the live website, repository README, Pages guide, and wiki so every surface has a clear route back.</li>
+          <li>When a page route changes, update navigation, SEO metadata, editable page IDs if applicable, and search sitemap sources.</li>
+          <li>After deployment, use the <a href="search.html">search guide</a> to preview the sitemap and submit IndexNow notifications if appropriate.</li>
+        </ul>
+      </section>
+      <p><a href="./">← Back to the project guide</a></p>
+    </main>
+    <footer class="site-footer"><div class="shell">
+      <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
+      <p>For exact commands and settings, see the maintained <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">repository deployment guide</a>.</p>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+    </div></footer>
+  </body>
+</html>

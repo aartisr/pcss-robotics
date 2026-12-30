@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aartisr.github.io/pcss-robotics/</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/getting-started.html</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/architecture.html</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/editor.html</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/authentication.html</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/deployment.html</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/search.html</loc></url>
+  <url><loc>https://aartisr.github.io/pcss-robotics/arcade.html</loc></url>
 </urlset>

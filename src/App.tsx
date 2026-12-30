@@ -16,10 +16,10 @@ import { useScrollPosition } from './hooks/useScrollPosition';
 import { useToastNotifications } from './hooks/useToastNotifications';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { ArrowUp } from 'lucide-react';
-import { PageRenderer } from './editor/config';
 import { defaultPage, loadPage } from './editor/pageData';
 import type { Data } from '@puckeditor/core';
 import { useAuth } from './context/AuthContext';
+import { PageContent } from './components/PageContent';
 
 export default function App() {
   const auth = useAuth();
@@ -29,6 +29,7 @@ export default function App() {
   useEffect(() => {
     let current = true;
     setPageData(defaultPage(activeSection));
+    if (activeSection === 'credits') return () => { current = false; };
     loadPage(activeSection).then(data => { if (current) setPageData(data); });
     return () => { current = false; };
   }, [activeSection]);
@@ -100,12 +101,20 @@ export default function App() {
       />
 
       {/* Contextual Breadcrumb Bar for Zero-Disorientation Navigation */}
-      <SectionHeaderBreadcrumb activeSection={activeSection} onNavigate={navigateTo} editorToolbarVisible={auth.authenticated && auth.canEdit} />
+      <SectionHeaderBreadcrumb activeSection={activeSection} onNavigate={navigateTo} editorToolbarVisible={auth.authenticated && auth.canEdit && activeSection !== 'credits'} />
 
       {/* Main Dynamic View Content */}
       <main id="main-content" className="flex-1 w-full relative z-10">
         <SectionErrorBoundary key={activeSection}>
-          {activeSection === 'team' && auth.status !== 'loading' && !auth.authenticated ? <TeamSignIn onSignIn={() => auth.signIn('/team/')} /> : activeSection === 'team' && auth.status === 'loading' ? <div className="mx-auto max-w-7xl px-4 py-20 text-slate-300" role="status">Checking sign-in…</div> : <PageRenderer data={pageData} onNavigate={navigateTo} sponsor={sponsor} />}
+          <PageContent
+            section={activeSection}
+            data={pageData}
+            onNavigate={navigateTo}
+            sponsor={sponsor}
+            authLoading={auth.status === 'loading'}
+            authenticated={auth.authenticated}
+            onSignIn={() => auth.signIn('/team/')}
+          />
         </SectionErrorBoundary>
       </main>
 
@@ -153,9 +162,5 @@ export default function App() {
       <SiteFooter onNavigate={navigateTo} onOpenStudentModal={() => setIsStudentModalOpen(true)} isAuthenticated={auth.authenticated} />
     </div>
   );
-}
-
-function TeamSignIn({ onSignIn }: { onSignIn: () => void }) {
-  return <section className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-start justify-center px-4 py-16 sm:px-6 lg:px-8"><p className="text-xs font-bold uppercase tracking-[.2em] text-sky-300">Members area</p><h1 className="mt-3 text-4xl font-black text-white">Sign in to view the team.</h1><p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300">Team profiles and planning information are available after you sign in with an approved account.</p><button type="button" onClick={onSignIn} className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white hover:bg-sky-500">Sign in to continue</button></section>;
 }
 

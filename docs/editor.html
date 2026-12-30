@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aartisr.github.io/pcss-robotics/editor.html" />
+    <link rel="stylesheet" href="site.css" />
+    <title>Page Editor | PCSS II Robotics Project Guide</title>
+    <meta name="description" content="Edit Puck page content safely, understand publishing behavior, and find the current page editor setup." />
+    <meta name="author" content="Aarti S Ravikumar" />
+    <link rel="author" href="https://ai-aarti.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PCSS II Robotics Project Guide" />
+    <meta property="og:title" content="Page Editor | PCSS II Robotics Project Guide" />
+    <meta property="og:description" content="Edit Puck page content safely, understand publishing behavior, and find the current page editor setup." />
+    <meta property="og:url" content="https://aartisr.github.io/pcss-robotics/editor.html" />
+    <meta property="og:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <meta property="og:image:alt" content="PCSS II Robotics student engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Page Editor | PCSS II Robotics Project Guide" />
+    <meta name="twitter:description" content="Edit Puck page content safely, understand publishing behavior, and find the current page editor setup." />
+    <meta name="twitter:image" content="https://www.pcssiirobotics.org/images/robotics-lab-hero.webp" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aartisr.github.io/pcss-robotics/editor.html#webpage","url":"https://aartisr.github.io/pcss-robotics/editor.html","name":"Page Editor | PCSS II Robotics Project Guide","description":"Edit Puck page content safely, understand publishing behavior, and find the current page editor setup.","author":{"@type":"Person","@id":"https://ai-aarti.com#person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"publisher":{"@type":"Organization","name":"PCSS II Robotics","url":"https://www.pcssiirobotics.org/"},"isPartOf":{"@type":"WebSite","@id":"https://aartisr.github.io/pcss-robotics/#website","name":"PCSS II Robotics Project Guide","url":"https://aartisr.github.io/pcss-robotics/"},"inLanguage":"en-US"}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="shell header-row">
+      <a class="brand" href="./">PCSS II Robotics · Project Guide</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="./">Overview</a><a href="getting-started.html">Get started</a><a href="architecture.html">Architecture</a><a aria-current="page" href="editor.html">Page editor</a><a href="authentication.html">Authentication</a><a href="deployment.html">Publishing</a><a href="search.html">Search</a><a href="arcade.html">Arcade</a>
+      </nav>
+    </div></header>
+    <main id="main" class="shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Guide home</a><span>/</span><span aria-current="page">Page editor</span></nav>
+      <p class="eyebrow">Content workflow</p>
+      <h1>Edit pages with Puck</h1>
+      <p class="lead">Use the visual editor for supported page content and layout. Interactive feature behavior remains in application code, and server-side policy controls who can publish.</p>
+
+      <section class="prose" aria-labelledby="page-list">
+        <h2 id="page-list">Pages and content types</h2>
+        <p>Open <code>/admin/</code> on the site and sign in with an approved editor account. The editor supports eight pages: Home, Robot Engineering, Robotics Learning Lab, Autonomous Simulator, Team, Jams &amp; Events, Robotics Arcade, and Sponsorship. Credits is a custom static page, not a Puck page.</p>
+        <p>Available blocks cover hero and section copy, paragraphs, images, card grids, callouts, columns, engineering topics, the Team roster, and interactive feature modules. Editing a feature block's placement does not change the feature's internal React UI or business behavior.</p>
+
+        <h2 id="workflow">A safe publishing workflow</h2>
+        <ol>
+          <li>Confirm that you are signed in with an editor account.</li>
+          <li>Select the page you intend to change and review the current content first.</li>
+          <li>Make a small set of related edits; check links, headings, dates, images, and mobile layout.</li>
+          <li>Preview the page and publish only after verifying the output.</li>
+          <li>For a significant change, confirm the public page and the generated route after deployment.</li>
+        </ol>
+        <div class="callout"><p>Team membership is not the same as editor permission. Editing requires a verified address in the server-side <code>OIDC_ALLOWED_EMAILS</code> allowlist.</p></div>
+
+        <h2 id="save-locations">Where saves go</h2>
+        <table>
+          <thead><tr><th>Environment</th><th>Save behavior</th><th>What to verify</th></tr></thead>
+          <tbody>
+            <tr><td>Local development</td><td>Writes JSON to <code>templates/&lt;page&gt;.json</code>.</td><td>Review the JSON diff and commit it with the related code/content change.</td></tr>
+            <tr><td>Vercel</td><td>Uses GitHub Contents API to read and commit the edited JSON to the configured repository and branch.</td><td>Set server-side <code>GITHUB_CONTENT_TOKEN</code> and <code>GITHUB_CONTENT_REPO</code>; optionally set <code>GITHUB_CONTENT_BRANCH</code> (default <code>main</code>).</td></tr>
+          </tbody>
+        </table>
+        <p>The deployed token must have permission to read and update repository contents. Never put it in a <code>VITE_</code> variable or commit it. The editor reports save failures rather than silently treating them as successful.</p>
+        <p>If GitHub content settings are enabled, the editor API reads page JSON from that branch. A normal build is still needed to refresh static discovery HTML generated from templates.</p>
+
+        <h2 id="details">Detailed instructions</h2>
+        <ul>
+          <li><a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/PAGE_EDITOR.md">Repository page editor guide</a> — current publishing setup and access behavior.</li>
+          <li><a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/page-content-guide.md">Content guide</a> — page goals, editorial rules, and accuracy checks.</li>
+          <li><a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">Authentication guide</a> — broker configuration and the verified-email policy.</li>
+          <li><a href="architecture.html">Architecture guide</a> — add pages, custom views, and editor plugins.</li>
+        </ul>
+      </section>
+      <p><a href="./">← Back to the project guide</a></p>
+    </main>
+    <footer class="site-footer"><div class="shell">
+      <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
+      <p>Publish environment details are in the <a href="deployment.html">deployment guide</a>; local commands are in <a href="getting-started.html">local development</a>.</p>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+    </div></footer>
+  </body>
+</html>

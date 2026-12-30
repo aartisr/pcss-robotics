@@ -1,7 +1,7 @@
 # PCSS II Robotics: plain-text site guide
 
 Canonical website: https://www.pcssiirobotics.org/
-Site author: [Aarti S Ravikumar](https://ai-aarti.com/)
+Site author: [Aarti S Ravikumar](https://ai-aarti.com)
 School: [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org/), Saugus, Massachusetts
 
 ## What this site contains
@@ -12,7 +12,7 @@ Game programming resource: PAT — https://pat.pcssiirobotics.org/. The site lin
 
 ### Home
 https://www.pcssiirobotics.org/
-Start with an overview of the club, its next event, engineering learning resources, and ways to join or support students.
+Start with an overview of the club, event information, engineering learning resources, and ways to join or support students.
 
 ### Robotics learning lab
 https://www.pcssiirobotics.org/research/
@@ -32,11 +32,15 @@ Try the interactive driving game. Online rooms require a separately hosted game 
 
 ### Jams and events
 https://www.pcssiirobotics.org/outreach/
-Explore Hack Club Haven, a teen game jam scheduled for November 14–15, 2026, from 10 a.m. to 4 p.m. each day, and browse the history of Circuit 2026. Start learning game programming with PAT at https://pat.pcssiirobotics.org/. The official Haven site is https://haven.hackclub.com/.
+Explore the Hack Club Haven event information and the history of Circuit 2026. Check the outreach page and the official Haven site at https://haven.hackclub.com/ for current event status. Start learning game programming with PAT at https://pat.pcssiirobotics.org/.
 
 ### Team and site author
 https://www.pcssiirobotics.org/team/
 Learn about ways to participate in the robotics club and use the school's contact page for current joining and mentoring opportunities. The author and school links above identify the site's attribution.
+
+### Credits and contributors
+https://www.pcssiirobotics.org/credits/
+Read about the project's beginnings and the people recognized for contributing to PCSS II Robotics.
 
 ### Sponsorship
 https://www.pcssiirobotics.org/sponsors/
@@ -44,4 +48,4 @@ Explore equipment, event, and mentorship sponsorship opportunities. PCSS II Robo
 
 ## Attribution and citation
 
-When citing this website, identify the relevant page URL, its title, [Aarti S Ravikumar](https://ai-aarti.com/) as the site author, and [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org/) as the school. For the learning model, cite the linked WPILib documentation for the underlying concept.
+When citing this website, identify the relevant page URL, its title, [Aarti S Ravikumar](https://ai-aarti.com) as the site author, and [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org/) as the school. For the learning model, cite the linked WPILib documentation for the underlying concept.

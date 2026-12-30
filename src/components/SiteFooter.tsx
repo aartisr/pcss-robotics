@@ -3,20 +3,7 @@ import { AUTHOR, SCHOOL, SECTION_METADATA } from '../seo/siteMetadata';
 import { learningResources } from '../features/learning/resources';
 import { SchoolSeal } from './SchoolSeal';
 import { posthogConfigured } from '../lib/posthogAnalytics';
-
-const exploreLinks: { section: NavSection; label: string }[] = [
-  { section: 'home', label: 'Home' },
-  { section: 'robots', label: 'Robot engineering' },
-  { section: 'research', label: 'Learning lab' },
-  { section: 'arcade', label: 'Arcade' }
-];
-
-const communityLinks: { section: NavSection; label: string }[] = [
-  { section: 'team', label: 'Our team' },
-  { section: 'outreach', label: 'Jams & events' },
-  { section: 'simulator', label: 'Simulator' },
-  { section: 'sponsors', label: 'Sponsorship' }
-];
+import { FOOTER_COMMUNITY_ITEMS, FOOTER_EXPLORE_ITEMS } from '../navigation/siteNavigation';
 
 interface SiteFooterProps {
   onNavigate: (section: NavSection) => void;
@@ -47,12 +34,12 @@ export function SiteFooter({ onNavigate, onOpenStudentModal, isAuthenticated }: 
 
         <nav aria-label="Explore the site" className="space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Explore</h2>
-          <div className="flex flex-col items-start gap-1">{exploreLinks.map(link => <FooterLink key={link.section} {...link} onNavigate={onNavigate} />)}</div>
+          <div className="flex flex-col items-start gap-1">{FOOTER_EXPLORE_ITEMS.map(link => <FooterLink key={link.section} section={link.section} label={link.footerLabel ?? link.label} onNavigate={onNavigate} />)}</div>
         </nav>
 
         <nav aria-label="Club and community" className="space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Community</h2>
-          <div className="flex flex-col items-start gap-1">{communityLinks.filter(link => isAuthenticated || link.section !== 'team').map(link => <FooterLink key={link.section} {...link} onNavigate={onNavigate} />)}<button type="button" onClick={onOpenStudentModal} className="min-h-11 text-sm text-sky-300 hover:text-sky-200">How to join</button><a href="/admin/" className="inline-flex min-h-11 items-center text-sm text-slate-300 transition hover:text-white focus-visible:text-white">Edit site</a></div>
+          <div className="flex flex-col items-start gap-1">{FOOTER_COMMUNITY_ITEMS.filter(link => isAuthenticated || !link.requiresAuth).map(link => <FooterLink key={link.section} section={link.section} label={link.footerLabel ?? link.label} onNavigate={onNavigate} />)}<button type="button" onClick={onOpenStudentModal} className="min-h-11 text-sm text-sky-300 hover:text-sky-200">How to join</button><a href="/admin/" className="inline-flex min-h-11 items-center text-sm text-slate-300 transition hover:text-white focus-visible:text-white">Edit site</a></div>
         </nav>
       </div>
 
