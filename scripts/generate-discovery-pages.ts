@@ -28,7 +28,7 @@ function pageHead(section: NavSection) {
   const title = templateData.root?.props?.title || page.title;
   const description = templateData.root?.props?.description || page.description;
   const url = `${SITE_URL}${page.path}`;
-  const schema = JSON.stringify(structuredDataFor(section)).replace(/</g, '\\u003c');
+  const schema = JSON.stringify(structuredDataFor(section, { title, description })).replace(/</g, '\\u003c');
   return `<!-- DISCOVERY_HEAD_START -->
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
@@ -59,7 +59,7 @@ function pageBody(section: NavSection) {
     return `<a href="${entry.path}">${escapeHtml(entry.heading)}</a>`;
   }).join(' · ');
   const highlights = page.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
-  return `<main id="content" style="max-width:74rem;margin:2rem auto;padding:1.5rem;color:#f1f5f9;font:1rem/1.65 system-ui,sans-serif">
+  return `<main id="discovery-content" style="max-width:74rem;margin:2rem auto;padding:1.5rem;color:#f1f5f9;font:1rem/1.65 system-ui,sans-serif">
     <p><a href="/" style="color:#7dd3fc">PCSS II Robotics</a> · <a href="${SCHOOL.url}" style="color:#7dd3fc">${escapeHtml(SCHOOL.name)} (${escapeHtml(SCHOOL.shortName)})</a></p>
     <h1 style="font-size:2rem;line-height:1.2">${escapeHtml(page.heading)}</h1>
     <p>${escapeHtml(page.summary)}</p>
@@ -71,13 +71,12 @@ function pageBody(section: NavSection) {
 
 for (const section of Object.keys(SECTION_METADATA) as NavSection[]) {
   const page = SECTION_METADATA[section];
-  // React mounts into #root on every visit. Visible HTML inside that element is
-  // replaced at startup, which flashes an incomplete discovery page first.
-  // Keep the static discovery copy available only to visitors without JS.
+  // The readable summary remains visible until React mounts. Crawlers and people
+  // without JavaScript can follow its links; React then replaces it visually.
   const output = template
     .replace(headPattern, pageHead(section))
-    .replace('</head>', `${section === 'home' ? '    <link rel="preload" as="image" href="/images/robotics-lab-hero.webp" fetchpriority="high" />\n  ' : ''}</head>`)
-    .replace('<div id="root"></div>', `<div id="root"></div><noscript>${pageBody(section)}</noscript>`);
+    .replace('</head>', `${section === 'home' ? '    <link rel="preload" as="image" href="/images/robotics-lab-hero.webp" fetchpriority="high" />\n  ' : ''}    <style>#root:not(:empty) + #discovery-content { display: none; }</style>\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root"></div>${pageBody(section)}`);
   const directory = join(distDir, page.path);
   mkdirSync(directory, { recursive: true });
   writeFileSync(join(directory, 'index.html'), output);

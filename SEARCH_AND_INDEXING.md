@@ -4,7 +4,7 @@
 
 ## Primary website
 
-The production build generates a canonical page for every route from [`src/seo/siteMetadata.ts`](src/seo/siteMetadata.ts) and each page's template. It writes the deployed `sitemap.xml` into `dist/`. The committed [`public/sitemap.xml`](public/sitemap.xml) is the default sitemap input for IndexNow, so update it when adding or removing an indexable route; the build-generated `dist/sitemap.xml` is the current route-derived sitemap.
+The production build generates a canonical page for every route from [`src/seo/siteMetadata.ts`](src/seo/siteMetadata.ts) and each page's template. Public routes include a readable HTML summary and crawlable links before JavaScript loads; React hides that summary when the app mounts. The signed-in Team route and page editor have `noindex` directives, and Team is excluded from the sitemap. The build writes `sitemap.xml` into `dist/` and checks that it matches the committed [`public/sitemap.xml`](public/sitemap.xml), which is the default IndexNow input.
 
 Search metadata, canonical URLs, structured data, and discovery output should be updated through the site metadata and template sources rather than by editing generated files in `dist/`.
 
@@ -12,12 +12,22 @@ Search metadata, canonical URLs, structured data, and discovery output should be
 
 Build the site and deploy it, including its public key file, before submitting URLs. Use the generated sitemap so the submission matches the current route metadata. Preview the URLs without network requests:
 
-**Availability check:** During this documentation review on 2026-12-30, the available environment could not resolve `www.pcssiirobotics.org`. The live primary sitemap/key and IndexNow receipt could therefore not be independently verified here. Check DNS, deployment, and key reachability before relying on a primary-host submission.
+**Availability check:** On 2026-12-30, `www.pcssiirobotics.org` resolved in DNS, but HTTP requests from the available environment received a Zscaler 403 response. The live pages, sitemap, key, and IndexNow receipt could not be independently verified here. Check them from a network that can reach the site.
 
 ```sh
 npm run build
 npm run indexnow -- --sitemap dist/sitemap.xml --dry-run
 ```
+
+After deployment, run the read-only live check:
+
+```sh
+npm run search:check
+```
+
+It checks that the canonical `www` host serves the built sitemap, robots file, public page summaries, and noindex routes. A redirect from `www` to the apex host fails this check because the site's canonical URLs use `www`. For a local preview, run `npm run preview` in one terminal and `npm run search:check -- http://localhost:4173` in another. A passing check confirms delivery and metadata, not indexing.
+
+The scheduled [Search delivery health workflow](.github/workflows/search-health.yml) runs the same check daily and can also be started manually in GitHub Actions. Investigate a failed run before submitting or resubmitting URLs; the workflow reports delivery failures, not search ranking.
 
 Submit the URLs after the pages and key file are live:
 
@@ -61,6 +71,15 @@ Sitemaps help search engines discover canonical URLs; they do not guarantee that
 4. Check each service's sitemap and URL inspection/reporting tools after submission. Fix reported fetch, canonical, or robots issues in the source, deploy, and request a recrawl when the service offers that option.
 
 Verification, sitemap submission, and recrawl requests require access to the relevant external webmaster accounts; they are not performed by this repository's build or publish workflows. Google documents its [sitemap submission and monitoring](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview) and Bing provides [Webmaster Tools](https://www.bing.com/webmasters/).
+
+## Publish useful answers and measure them
+
+- Publish original, approved project details: the question, design choices, evidence or test method, result, limitations, and date. Use descriptive headings and links to primary learning sources. Do not present an educational simulator as measured team performance.
+- Keep public answers visible in page HTML. The signed-in Team roster is intentionally not a search landing page. Add new public material through the page metadata, template, and feature sources, then check the generated HTML and sitemap.
+- Add Event structured data only for a confirmed event with the required venue address and current details. The current catalog is historical and does not emit Event markup.
+- After publishing, compare indexed pages, queries, clicks, and crawl/canonical issues in Search Console and Bing Webmaster Tools. Where available, review Google's generative AI performance reports and compare with consented site page views. Use those observations to improve pages that answer real questions.
+
+Google's [AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says foundational SEO and unique, useful content matter more than special GEO/AEO markup; it does not use `llms.txt` as a ranking signal. Keep `llms.txt` as an optional orientation file for systems that choose to read it.
 
 ## AI search crawlers
 

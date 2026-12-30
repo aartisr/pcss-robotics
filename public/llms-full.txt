@@ -34,9 +34,9 @@ Try the interactive driving game. Online rooms require a separately hosted game 
 https://www.pcssiirobotics.org/outreach/
 The local event catalog lists Hack Club Haven for November 14–15, 2026; those dates are past as of December 30, 2026. This repository does not independently verify whether the event took place or whether any registration details remain current. The site source describes Circuit 2026 as event history, but the repository does not independently verify attendance or outcomes. Check with the organizers before stating event status. Start learning game programming with PAT at https://pat.pcssiirobotics.org/.
 
-### Team and site author
+### Team members area
 https://www.pcssiirobotics.org/team/
-Learn about ways to participate in the robotics club and use the school's contact page for current joining and mentoring opportunities. The author and school links above identify the site's attribution.
+Team profiles and planning information require an approved school account. For current joining and mentoring opportunities, contact the school. The author and school links above identify the site's attribution.
 
 ### Credits and contributors
 https://www.pcssiirobotics.org/credits/

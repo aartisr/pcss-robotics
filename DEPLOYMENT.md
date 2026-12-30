@@ -15,7 +15,7 @@ npm test
 npm run build
 ```
 
-The repository configures [www.pcssiirobotics.org](https://www.pcssiirobotics.org/) as the primary canonical host and contains Vercel build settings. Repository files cannot confirm the external Vercel project, DNS records, or latest deployment. During this documentation review on 2026-12-30, `www.pcssiirobotics.org` did not resolve from the available environment; that observation does not establish a global outage. Verify DNS and the Vercel project before describing the URL as reachable. Authentication API handlers are in [`api/`](api/); the local WebSocket server in [`server.ts`](server.ts) is not deployed as a persistent service by this build.
+The repository configures [www.pcssiirobotics.org](https://www.pcssiirobotics.org/) as the primary canonical host and contains Vercel build settings. On 2026-12-30, its DNS CNAME resolved, but HTTP requests from the available environment received a Zscaler 403 response; the live deployment could not be verified here. Confirm that Vercel serves and retains the `www` host rather than redirecting it to the apex host, then run `npm run search:check` from a network that can reach the site. Authentication API handlers are in [`api/`](api/); the local WebSocket server in [`server.ts`](server.ts) is not deployed as a persistent service by this build.
 
 ## Optional analytics
 

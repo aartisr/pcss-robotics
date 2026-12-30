@@ -53,7 +53,7 @@ export function SeoHead({ activeSection, title, description }: SeoHeadProps) {
       schema.type = 'application/ld+json';
       document.head.appendChild(schema);
     }
-    schema.textContent = JSON.stringify(structuredDataFor(activeSection)).replace(/</g, '\\u003c');
+    schema.textContent = JSON.stringify(structuredDataFor(activeSection, { title: pageTitle, description: pageDescription })).replace(/</g, '\\u003c');
   }, [activeSection, title, description]);
 
   return null;

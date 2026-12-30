@@ -47,7 +47,7 @@
           <li>Set required authentication values in Vercel's server-side environment. Configure GitHub content credentials only if deployed editors need to publish templates.</li>
           <li>After deployment, verify the live routes, authentication session endpoint, and any enabled online service.</li>
         </ol>
-        <p>The repository configures <a href="https://www.pcssiirobotics.org/">www.pcssiirobotics.org</a> as its canonical primary host. Repository files cannot confirm the external Vercel project, DNS, or latest deployment. During this documentation review on 2026-12-30, the hostname did not resolve from the available environment; this does not establish a global outage. Verify DNS and Vercel before describing the URL as reachable. The standalone local <code>server.ts</code> process is not deployed as a persistent service by this build.</p>
+        <p>The repository configures <a href="https://www.pcssiirobotics.org/">www.pcssiirobotics.org</a> as its canonical primary host. On 2026-12-30, its DNS resolved, but this environment's Zscaler proxy returned HTTP 403, so live delivery was not verified here. Confirm that Vercel serves the <code>www</code> host and run <code>npm run search:check</code> from a network that can reach it. The standalone local <code>server.ts</code> process is not deployed as a persistent service by this build.</p>
         <p>See the repository's <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">deployment guide</a> and <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">authentication guide</a> for current configuration details.</p>
 
         <h2 id="pages">GitHub Pages: companion project guide</h2>

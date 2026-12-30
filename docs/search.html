@@ -52,6 +52,7 @@
         <p>Build and preview the route-derived sitemap before sending a request:</p>
         <pre><code>npm run build
 npm run indexnow -- --sitemap dist/sitemap.xml --dry-run</code></pre>
+        <p>After deployment, run the read-only <code>npm run search:check</code> command from a network that can reach the site. It checks the canonical host, robots file, sitemap, public HTML summaries, and noindex routes. A local preview can be checked with <code>npm run search:check -- http://localhost:4173</code>.</p>
         <p>After the website and its key file are deployed, submit the same sitemap:</p>
         <pre><code>npm run indexnow -- --sitemap dist/sitemap.xml</code></pre>
         <p>To submit selected pages instead, repeat <code>--url</code> once per HTTPS page URL. Direct URLs can be combined with an explicit sitemap, but one invocation must contain URLs from one host only:</p>
@@ -60,7 +61,7 @@ npm run indexnow -- --sitemap dist/sitemap.xml --dry-run</code></pre>
   --url https://www.pcssiirobotics.org/arcade/ \
   --dry-run</code></pre>
         <p>The script validates that sitemap URLs share one HTTPS host, deduplicates entries, checks the public key file, batches requests, and retries transient failures. It expects HTTP 200 or 202 to count as accepted; acceptance does not guarantee indexing.</p>
-        <p>During the repository review on 2026-12-30, the available environment could not resolve the primary hostname, so its live sitemap/key and submission receipt were not independently verified. Check DNS and deployment before relying on a primary-host submission; see the <a href="deployment.html">deployment guide</a>.</p>
+        <p>On 2026-12-30, the primary hostname resolved in DNS, but this environment's Zscaler proxy returned HTTP 403, so its live pages, sitemap, key, and submission receipt were not independently verified. Run <code>npm run search:check</code> from a network that can reach the site before submission; see the <a href="deployment.html">deployment guide</a>.</p>
         <p>If the primary key file has not been created, run <code>npm run indexnow -- --init-key</code>, commit the generated public key file, and deploy it before submitting. Read all options with <code>npm run indexnow -- --help</code>.</p>
 
         <h2 id="pages-indexnow">Submit the GitHub Pages guide</h2>
@@ -74,6 +75,8 @@ npm run indexnow -- --sitemap dist/sitemap.xml --dry-run</code></pre>
         <h2 id="expectations">Set realistic expectations</h2>
         <ul>
           <li>Accurate titles, descriptions, canonical URLs, useful content, and crawlable HTML matter more than repeated submission.</li>
+          <li>Public routes have readable HTML summaries before JavaScript loads. The signed-in Team route and editor are marked <code>noindex</code>; Team is omitted from the sitemap.</li>
+          <li>Historical events without confirmed venue addresses do not emit Event rich-result markup. Add it only when the event details meet the search provider's requirements.</li>
           <li>Submit after publishing meaningful route changes; do not repeatedly submit unchanged URLs.</li>
           <li>LLM text files are optional discovery aids, not a replacement for accessible HTML.</li>
           <li>IndexNow notifies participating search engines and cannot guarantee crawl or ranking.</li>

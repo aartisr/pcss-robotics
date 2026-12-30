@@ -42,6 +42,8 @@ npm run preview
 
 `npm run preview` serves the built frontend only; it does not start the local API or WebSocket server. Use `npm run dev` when those local endpoints are needed.
 
+After a production deployment, run `npm run search:check` to check the live canonical host, sitemap, robots file, public page HTML, and noindex routes. The command only reads the site; see [Search and indexing](SEARCH_AND_INDEXING.md) for webmaster tools and IndexNow.
+
 ## What’s here
 
 | Page | What it’s for |

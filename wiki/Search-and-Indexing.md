@@ -26,6 +26,8 @@ npm run build
 npm run indexnow -- --sitemap dist/sitemap.xml --dry-run
 ```
 
+After deployment, run `npm run search:check` from a network that can reach the canonical host. It checks live delivery, metadata, and the sitemap; it does not prove indexing or ranking.
+
 After the website and its key file are deployed, submit:
 
 ```sh
@@ -58,7 +60,7 @@ npm run indexnow -- \
 
 The Pages key location is scoped to `/pcss-robotics/` and must cover every URL in the Pages sitemap. See the [official IndexNow documentation](https://www.indexnow.org/documentation) for protocol details.
 
-The primary host `www.pcssiirobotics.org` did not resolve from the available environment during the repository review on 2026-12-30. Its live sitemap, key, and submission receipt could not be independently verified; check DNS and deployment before relying on a primary-host submission.
+On 2026-12-30, the primary host resolved in DNS, but this environment's Zscaler proxy returned HTTP 403. Its live pages, sitemap, key, and submission receipt remain unverified here. Run `npm run search:check` from a network that can reach the site before submission.
 
 ## Good search hygiene
 
@@ -66,6 +68,7 @@ The primary host `www.pcssiirobotics.org` did not resolve from the available env
 - Add/remove indexable routes in metadata and keep the committed primary sitemap aligned.
 - Submit after meaningful content/route changes, not repeatedly for unchanged pages.
 - Treat `llms.txt` as optional orientation, not as a substitute for useful HTML or search engine requirements.
+- Keep the signed-in Team route out of the sitemap and maintain its `noindex` directive.
 
 **Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository search guide](https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md) · [Primary website](https://www.pcssiirobotics.org/)
 

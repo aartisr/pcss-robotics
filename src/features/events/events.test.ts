@@ -19,10 +19,9 @@ test('event status changes at the scheduled boundaries', () => {
   assert.equal(formatEventDates(haven), 'November 14–15, 2026');
 });
 
-test('outreach discovery data lists both events from the shared catalog', () => {
+test('outreach avoids rich-result markup for historical events without confirmed venue addresses', () => {
   const graph = structuredDataFor('outreach')['@graph'];
-  const eventNames = graph.filter(node => node['@type'] === 'Event').map(node => node.name);
-  assert.deepEqual(eventNames, ['Hack Club Haven', 'Circuit 2026']);
+  assert.equal(graph.some(node => node['@type'] === 'Event'), false);
 });
 
 test('Haven preparation points to the permanent PAT learning resource', () => {

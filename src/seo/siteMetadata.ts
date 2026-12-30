@@ -1,5 +1,4 @@
 import type { NavSection } from '../types';
-import { communityEvents } from '../features/events/events';
 
 export const SITE_URL = 'https://www.pcssiirobotics.org';
 export const AUTHOR = {
@@ -83,10 +82,11 @@ export const SECTION_METADATA: Record<NavSection, SectionMetadata> = {
   team: {
     path: '/team/',
     title: 'Team | PCSS II Robotics',
-    description: 'Meet the PCSS II Robotics students and explore their projects and activities at Pioneer Charter School of Science II.',
-    heading: 'Meet the PCSS II Robotics team',
-    summary: 'Meet students involved with robotics at Pioneer Charter School of Science II in Saugus and explore their team projects and activities.',
-    highlights: ['Student team and roles', 'Projects and activities', 'STEM collaboration']
+    description: 'The PCSS II Robotics team roster is available to approved school members after sign-in.',
+    heading: 'PCSS II Robotics members area',
+    summary: 'Team profiles and planning information require an approved school account. Explore the public robotics learning resources and events without signing in.',
+    highlights: ['School account required for team profiles', 'Public learning resources', 'Public events and outreach'],
+    indexable: false
   },
   credits: {
     path: '/credits/',
@@ -101,7 +101,7 @@ export const SECTION_METADATA: Record<NavSection, SectionMetadata> = {
 export const INDEXABLE_SECTIONS = (Object.keys(SECTION_METADATA) as NavSection[])
   .filter((section) => SECTION_METADATA[section].indexable !== false);
 
-export function structuredDataFor(section: NavSection) {
+export function structuredDataFor(section: NavSection, pageCopy?: { title?: string; description?: string }) {
   const page = SECTION_METADATA[section];
   const pageUrl = `${SITE_URL}${page.path}`;
   const personId = `${AUTHOR.url}#person`;
@@ -150,27 +150,14 @@ export function structuredDataFor(section: NavSection) {
         '@type': 'WebPage',
         '@id': `${pageUrl}#webpage`,
         url: pageUrl,
-        name: page.title,
-        description: page.description,
+        name: pageCopy?.title || page.title,
+        description: pageCopy?.description || page.description,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         author: { '@id': personId },
         publisher: { '@id': clubId },
         about: { '@id': schoolId },
         inLanguage: 'en-US'
-      },
-      ...(section === 'outreach' ? communityEvents.map(event => ({
-        '@type': 'Event',
-        '@id': `${SITE_URL}/outreach/#${event.id}`,
-        name: event.name,
-        description: event.summary,
-        startDate: event.startsAt,
-        endDate: event.endsAt,
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        ...('venue' in event ? { location: { '@type': 'Place', name: event.venue } } : {}),
-        organizer: { '@id': clubId },
-        url: `${SITE_URL}/outreach/#${event.id}`,
-        ...('registrationUrl' in event ? { sameAs: event.registrationUrl } : {})
-      })) : [])
+      }
     ]
   };
 }

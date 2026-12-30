@@ -7,10 +7,13 @@ const dist = new URL('../dist/', import.meta.url);
 const required = [
   'index.html',
   'research/index.html',
+  'robots/index.html',
+  'simulator/index.html',
   'team/index.html',
   'outreach/index.html',
   'arcade/index.html',
   'sponsors/index.html',
+  'credits/index.html',
   'admin/index.html',
   'robots.txt',
   'sitemap.xml',
@@ -23,6 +26,22 @@ const textExtensions = /\.(?:html|js|css|json|txt|xml)$/;
 const siteUrl = 'https://www.pcssiirobotics.org';
 const author = { name: 'Aarti S Ravikumar', url: 'https://ai-aarti.com' };
 const school = { name: 'Pioneer Charter School of Science II', url: 'https://saugus.pioneercss.org/' };
+const sitemap = readFileSync(new URL('sitemap.xml', dist), 'utf8');
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+const expectedSitemapUrls = required
+  .filter((file) => file.endsWith('index.html') && !['admin/index.html', 'team/index.html'].includes(file))
+  .map((file) => `${siteUrl}${file === 'index.html' ? '/' : `/${file.slice(0, -'index.html'.length)}`}`);
+if (sitemapUrls.length !== new Set(sitemapUrls).size ||
+    sitemapUrls.length !== expectedSitemapUrls.length ||
+    expectedSitemapUrls.some((url) => !sitemapUrls.includes(url))) {
+  throw new Error('Sitemap URLs must match the public indexable pages exactly.');
+}
+if (sitemap.trim() !== readFileSync(new URL('public/sitemap.xml', root), 'utf8').trim()) {
+  throw new Error('The committed IndexNow sitemap differs from the build-generated sitemap.');
+}
+if (!readFileSync(new URL('robots.txt', dist), 'utf8').includes(`Sitemap: ${siteUrl}/sitemap.xml`)) {
+  throw new Error('robots.txt must advertise the generated sitemap.');
+}
 
 for (const file of required) {
   if (!existsSync(new URL(file, dist))) {
@@ -39,8 +58,14 @@ for (const file of required.filter((item) => item.endsWith('index.html') && item
   if (file === 'index.html' && !html.includes('<link rel="preload" as="image" href="/images/robotics-lab-hero.webp"')) {
     throw new Error('The home hero must be discoverable before JavaScript runs.');
   }
-  if (!body.includes('<div id="root"></div><noscript><main') || !body.includes('</main></noscript>')) {
-    throw new Error(`Visible discovery content would flash before React mounts in ${file}`);
+  if (!body.includes('<div id="root"></div><main id="discovery-content"') ||
+      !body.includes('</main>') ||
+      !html.includes('#root:not(:empty) + #discovery-content { display: none; }')) {
+    throw new Error(`Missing readable initial HTML that is hidden after React mounts in ${file}`);
+  }
+  const robots = file === 'team/index.html' ? 'noindex,follow' : 'index,follow,max-image-preview:large';
+  if (!html.includes(`<meta name="robots" content="${robots}"`)) {
+    throw new Error(`Incorrect indexability for ${file}`);
   }
   if (!html.includes(`<link rel="canonical" href="${canonical}"`) ||
       !html.includes(`<meta name="author" content="${author.name}"`) ||
@@ -61,6 +86,12 @@ for (const file of required.filter((item) => item.endsWith('index.html') && item
       page?.publisher?.['@id'] !== club['@id'] || page?.about?.['@id'] !== organization['@id']) {
     throw new Error(`Inconsistent author, school, or publisher structured data in ${file}`);
   }
+  if (graph.some((item) => item['@type'] === 'Event')) {
+    throw new Error(`Unverified or past event markup should not be emitted in ${file}`);
+  }
+}
+if (!readFileSync(new URL('admin/index.html', dist), 'utf8').includes('<meta name="robots" content="noindex,nofollow"')) {
+  throw new Error('The page editor must not be indexed.');
 }
 
 function inspectDirectory(directory) {

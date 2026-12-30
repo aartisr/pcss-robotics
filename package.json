@@ -11,6 +11,7 @@
     "build": "vite build && node --import tsx scripts/generate-discovery-pages.ts && node scripts/verify-vercel-output.mjs",
     "verify:vercel": "node scripts/verify-vercel-output.mjs",
     "preview": "vite preview",
+    "search:check": "node scripts/check-search.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
