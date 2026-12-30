@@ -18,12 +18,12 @@ export interface CreditGroup {
 export const creditGroups: readonly CreditGroup[] = [
   {
     title: 'Project beginnings',
-    description: 'The first version of a shared place for PCSS clubs, with room for others to guide and improve it.',
+    description: 'The beginnings of the PCSS II Robotics site, with room for others to guide and improve it.',
     people: [
       {
         name: 'Aarti S Ravikumar',
         role: 'Student creator, admin and contributor',
-        contribution: 'Started and built the first version in service of PCSS clubs.',
+        contribution: 'Started and built the first version in service of the PCSS II robotics community.',
         url: 'https://ai-aarti.com',
         school: {
           name: 'PCSS II',

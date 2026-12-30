@@ -129,6 +129,10 @@ For a custom page, colocate its view and data under `src/features/<feature>/`, e
 - [GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki) (published separately; it can lag behind `wiki/`)
 - [GitHub wiki source pages](wiki/)
 
+## Credits
+
+Begun by [Aarti S Ravikumar](https://ai-aarti.com/) of [PCSS II](https://saugus.pioneercss.org/) in service of the school robotics community. The [credits page](https://www.pcssiirobotics.org/credits/) recognizes people whose confirmed work helps it grow and who agree to be listed. Its current entries are maintained in [`src/features/credits/credits.ts`](src/features/credits/credits.ts).
+
 ## Authorship and AI acknowledgment
 
 The original idea, direction, design, and responsibility for PCSS II Robotics belong to [**Aarti S Ravikumar**](https://ai-aarti.com/). AI tools assisted with development, testing, documentation, and refinement. The project's decisions and accountability remain with its author.
