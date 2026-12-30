@@ -43,6 +43,6 @@ See the repository's detailed [editor architecture guide](https://github.com/aar
 - If persisted editor data changes shape, provide a migration or preserve old fields.
 - Add focused tests for new behavior and run `npm run lint`, `npm test`, and `npm run build`.
 
-**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Live website](https://www.pcssiirobotics.org/)
+**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Primary website](https://www.pcssiirobotics.org/)
 
 **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)

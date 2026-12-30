@@ -8,7 +8,7 @@ This guide gets the application running from a clean checkout and explains which
 
 ## Before you start
 
-- Node.js **22.12 or newer in the Node 22 release line**.
+- Node.js **22.x**, as declared by `package.json` and used by CI. The lockfile's transitive `commander@15.1.0` dependency (via `katex`) declares Node.js `>=22.12.0`; using 22.12+ satisfies that dependency's engine declaration.
 - npm.
 - A local clone of the [PCSS II Robotics repository](https://github.com/aartisr/pcss-robotics).
 
@@ -47,7 +47,7 @@ npm run build
 | `npm test` | The repository's test suite. |
 | `npm run build` | Vite production output, generated route/discovery pages, and Vercel output checks. |
 
-To inspect the production build locally, run `npm run preview` after a successful build.
+To preview the built frontend, run `npm run preview` after a successful build. This serves static output only; it does not start the local API or WebSocket server. Use `npm run dev` when those endpoints are needed.
 
 ## Where to make common changes
 
@@ -62,7 +62,7 @@ To inspect the production build locally, run `npm run preview` after a successfu
 
 | Problem | First check |
 | --- | --- |
-| `npm ci` fails | Confirm Node is 22.12+ in the Node 22 line and that the public npm registry is reachable. |
+| `npm ci` fails | Confirm Node.js 22.x is installed and that the public npm registry is reachable. Node.js 22.12+ also satisfies the locked `commander@15.1.0` dependency's engine declaration. |
 | Port 3010 is unavailable | Choose a free port with `PORT`, then open the corresponding local URL. |
 | TypeScript or test failures | Read the first failing file/diagnostic, fix the root cause, and rerun the focused command. |
 | Team/editor sign-in fails | Verify the broker is running, the app origin and callback match the registered local client, and the server-side OIDC settings are present. |

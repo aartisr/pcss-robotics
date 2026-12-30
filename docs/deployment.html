@@ -41,13 +41,13 @@
         <h2 id="vercel">Primary website: Vercel</h2>
         <ol>
           <li>Keep the Vercel project root at the repository root.</li>
-          <li>Use Node.js 22.12 or newer in the Node 22 release line.</li>
+          <li>Use Node.js 22.x, as declared by <code>package.json</code> and used by CI. The lockfile's transitive <code>commander@15.1.0</code> dependency (via <code>katex</code>) declares Node.js <code>&gt;=22.12.0</code>; using 22.12+ satisfies that dependency's engine declaration.</li>
           <li>Run <code>npm ci</code>, <code>npm run lint</code>, <code>npm test</code>, and <code>npm run build</code>.</li>
           <li>Vercel uses <code>vercel.json</code> to build with <code>npm run build</code> and serve <code>dist/</code>.</li>
           <li>Set required authentication values in Vercel's server-side environment. Configure GitHub content credentials only if deployed editors need to publish templates.</li>
           <li>After deployment, verify the live routes, authentication session endpoint, and any enabled online service.</li>
         </ol>
-        <p>The canonical public site is <a href="https://www.pcssiirobotics.org/">www.pcssiirobotics.org</a>. The standalone local <code>server.ts</code> process is not deployed by the Vercel static-site build.</p>
+        <p>The repository configures <a href="https://www.pcssiirobotics.org/">www.pcssiirobotics.org</a> as its canonical primary host. Repository files cannot confirm the external Vercel project, DNS, or latest deployment. During this documentation review on 2026-12-30, the hostname did not resolve from the available environment; this does not establish a global outage. Verify DNS and Vercel before describing the URL as reachable. The standalone local <code>server.ts</code> process is not deployed as a persistent service by this build.</p>
         <p>See the repository's <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">deployment guide</a> and <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">authentication guide</a> for current configuration details.</p>
 
         <h2 id="pages">GitHub Pages: companion project guide</h2>
@@ -73,7 +73,7 @@
 
         <h2 id="backlinks">Close the loop after publishing</h2>
         <ul>
-          <li>Link between the live website, repository README, Pages guide, and wiki so every surface has a clear route back.</li>
+          <li>Link between the primary website URL, repository README, Pages guide, and wiki so every surface has a clear route back.</li>
           <li>When a page route changes, update navigation, SEO metadata, editable page IDs if applicable, and search sitemap sources.</li>
           <li>After deployment, use the <a href="search.html">search guide</a> to preview the sitemap and submit IndexNow notifications if appropriate.</li>
         </ul>
@@ -83,7 +83,7 @@
     <footer class="site-footer"><div class="shell">
       <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
       <p>For exact commands and settings, see the maintained <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">repository deployment guide</a>.</p>
-      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Primary website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
     </div></footer>
   </body>
 </html>

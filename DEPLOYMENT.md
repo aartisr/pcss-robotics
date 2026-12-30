@@ -6,7 +6,7 @@
 
 The [public project repository](https://github.com/aartisr/pcss-robotics) is configured in [`vercel.json`](vercel.json) as a Vite site. Keep the Vercel project root at the repository root so it detects `api/` and the Vercel configuration. Vercel installs dependencies with `npm ci`, runs `npm run build`, and serves `dist/`. The build generates discovery pages and verifies the generated output.
 
-Use Node.js 22.12 or newer in the Node 22 release line and run these checks before deployment:
+Use Node.js 22.x, as declared by `package.json` and used by CI. The lockfile's transitive `commander@15.1.0` dependency (via `katex`) declares Node.js `>=22.12.0`; using 22.12+ satisfies that dependency's engine declaration. Run these checks before deployment:
 
 ```sh
 npm ci
@@ -15,7 +15,7 @@ npm test
 npm run build
 ```
 
-The production site is [www.pcssiirobotics.org](https://www.pcssiirobotics.org/), hosted on Vercel. Configure the domain in the Vercel project. Authentication API handlers are in [`api/`](api/); the local WebSocket server in [`server.ts`](server.ts) is not part of the Vercel build.
+The repository configures [www.pcssiirobotics.org](https://www.pcssiirobotics.org/) as the primary canonical host and contains Vercel build settings. Repository files cannot confirm the external Vercel project, DNS records, or latest deployment. During this documentation review on 2026-12-30, `www.pcssiirobotics.org` did not resolve from the available environment; that observation does not establish a global outage. Verify DNS and the Vercel project before describing the URL as reachable. Authentication API handlers are in [`api/`](api/); the local WebSocket server in [`server.ts`](server.ts) is not deployed as a persistent service by this build.
 
 ## Optional analytics
 
@@ -45,6 +45,6 @@ The maintained wiki source pages are in [`wiki/`](wiki/). GitHub stores its wiki
    bash scripts/publish-wiki.sh
    ```
 
-The script derives the wiki repository from the `origin` remote, copies the Markdown files in `wiki/`, commits changed pages, and pushes them. It does not delete remote pages that are not present in the local source.
+The script derives the wiki repository from the `origin` remote, copies the Markdown files in `wiki/`, commits changed pages, and pushes them. It does not delete remote pages that are not present in the local source. The source directory is not synchronized automatically. At this review, the published wiki Home still listed only Local Development, Deployment, Search and Indexing, and Arcade; it had not been verified against the newer Architecture, Authentication, and Page Editor source pages. Treat those source pages as unpublished until the script has run and the remote wiki has been checked.
 
-Open the [published GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki) to verify the result. The wiki articles link back to this repository's canonical guides and the live site.
+Open the [published GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki) to verify the result. The wiki articles link back to this repository's canonical guides and the configured primary site URL.

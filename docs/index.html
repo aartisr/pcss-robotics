@@ -48,7 +48,7 @@
         <div class="actions">
           <a class="button primary" href="getting-started.html">Start with local development</a>
           <a class="button" href="https://github.com/aartisr/pcss-robotics">Open the source repository</a>
-          <a class="button" href="https://www.pcssiirobotics.org/">Visit the live website</a>
+          <a class="button" href="https://www.pcssiirobotics.org/">Open primary-site URL</a>
         </div>
       </section>
 
@@ -58,7 +58,7 @@
         <div class="card-grid">
           <article class="card">
             <h3>1. Install</h3>
-            <p>Use Node.js 22.12 or newer in the Node 22 release line, then install from the lockfile.</p>
+            <p>Use Node.js 22.x, as declared by <code>package.json</code> and used by CI. The lockfile's transitive <code>commander@15.1.0</code> dependency (via <code>katex</code>) declares Node.js <code>&gt;=22.12.0</code>; using 22.12+ satisfies that dependency's engine declaration.</p>
             <pre><code>npm ci</code></pre>
           </article>
           <article class="card">
@@ -115,13 +115,13 @@ npm run build</code></pre>
       <section class="section prose" aria-labelledby="source-of-truth">
         <h2 id="source-of-truth">Where to find the authoritative information</h2>
         <ul>
-          <li><strong>Current team and event information:</strong> use the <a href="https://www.pcssiirobotics.org/">live robotics website</a>.</li>
+          <li><strong>Current team and event information:</strong> use the <a href="https://www.pcssiirobotics.org/">primary website</a> when reachable and verify time-sensitive details with their source.</li>
           <li><strong>Project setup and source map:</strong> start with the repository <a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">README</a>.</li>
           <li><strong>Implementation-specific instructions:</strong> read the maintained repository guides for <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">authentication</a>, <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/PAGE_EDITOR.md">the page editor</a>, <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/EDITOR_ARCHITECTURE.md">editor architecture</a>, <a href="https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md">deployment</a>, and <a href="https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md">search/indexing</a>.</li>
           <li><strong>Short operational articles:</strong> visit the <a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a>.</li>
         </ul>
         <div class="callout">
-          <p>This GitHub Pages guide is a companion to the Vercel-hosted website. It does not replace the live site, the source repository, or the detailed implementation guides.</p>
+          <p>This GitHub Pages guide is a companion to the site configured for Vercel. This repository cannot confirm the external Vercel deployment or DNS availability; see the <a href="deployment.html">deployment guide</a> for the current verification boundary.</p>
         </div>
       </section>
     </main>
@@ -129,7 +129,7 @@ npm run build</code></pre>
       <div class="shell">
         <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a> · <a href="https://saugus.pioneercss.org/">Pioneer Charter School of Science II</a>.</p>
         <nav class="footer-links" aria-label="Related destinations">
-          <a href="https://www.pcssiirobotics.org/">Live website</a>
+          <a href="https://www.pcssiirobotics.org/">Primary website</a>
           <a href="https://github.com/aartisr/pcss-robotics">Source repository</a>
           <a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a>
           <a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a>

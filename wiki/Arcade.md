@@ -39,6 +39,6 @@ For general local checks, see [[Local Development]]. For release steps, see [[De
 
 ---
 
-**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Live website](https://www.pcssiirobotics.org/)
+**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Primary website](https://www.pcssiirobotics.org/)
 
 **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)

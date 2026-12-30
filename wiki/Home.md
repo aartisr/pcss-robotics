@@ -1,6 +1,6 @@
 # PCSS II Robotics project wiki
 
-Welcome to the maintainer guide for the PCSS II Robotics website. The [live website](https://www.pcssiirobotics.org/) is the source for current club, learning, and event information; this wiki explains how to work with the website project.
+Welcome to the maintainer guide for the PCSS II Robotics website. The [configured primary website](https://www.pcssiirobotics.org/) is intended to publish current club, learning, and event information; this wiki explains how to work with the website project. The repository cannot confirm that the external domain or deployment is currently reachable.
 
 ## Choose a path
 
@@ -24,7 +24,7 @@ Welcome to the maintainer guide for the PCSS II Robotics website. The [live webs
 
 ## Which source is authoritative?
 
-- Use the **live website** for current team, public page, and event information.
+- Use the **primary website** for current team, public page, and event information when it is reachable; verify time-sensitive details with their source.
 - Use the **repository README** for the current project overview, setup, scripts, and source map.
 - Use the repository's focused guides for details that must match implementation: [authentication](https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md), [page editing](https://github.com/aartisr/pcss-robotics/blob/main/docs/PAGE_EDITOR.md), [editor architecture](https://github.com/aartisr/pcss-robotics/blob/main/docs/EDITOR_ARCHITECTURE.md), [deployment](https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md), and [search/indexing](https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md).
 - Use this wiki for short, task-oriented walkthroughs. Each article links back to the full repository guide.
@@ -35,6 +35,6 @@ Welcome to the maintainer guide for the PCSS II Robotics website. The [live webs
 
 ---
 
-**Back links:** [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Live website](https://www.pcssiirobotics.org/)
+**Back links:** [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository README](https://github.com/aartisr/pcss-robotics/blob/main/README.md) · [Primary website](https://www.pcssiirobotics.org/)
 
 **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)

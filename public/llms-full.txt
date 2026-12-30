@@ -32,7 +32,7 @@ Try the interactive driving game. Online rooms require a separately hosted game 
 
 ### Jams and events
 https://www.pcssiirobotics.org/outreach/
-Explore the Hack Club Haven event information and the history of Circuit 2026. Check the outreach page and the official Haven site at https://haven.hackclub.com/ for current event status. Start learning game programming with PAT at https://pat.pcssiirobotics.org/.
+The local event catalog lists Hack Club Haven for November 14–15, 2026; those dates are past as of December 30, 2026. This repository does not independently verify whether the event took place or whether any registration details remain current. The site source describes Circuit 2026 as event history, but the repository does not independently verify attendance or outcomes. Check with the organizers before stating event status. Start learning game programming with PAT at https://pat.pcssiirobotics.org/.
 
 ### Team and site author
 https://www.pcssiirobotics.org/team/
@@ -44,7 +44,7 @@ Read about the project's beginnings and the people recognized for contributing t
 
 ### Sponsorship
 https://www.pcssiirobotics.org/sponsors/
-Explore equipment, event, and mentorship sponsorship opportunities. PCSS II Robotics has identified as a 501(c)(3) nonprofit. Request the current legal receiving entity, EIN, exemption documents, and contribution terms from the school before making financial decisions.
+Explore equipment, event, and mentorship support opportunities. This repository does not independently verify the legal receiving entity, tax-exempt status, EIN, or contribution terms. Request current documentation from the school before making financial decisions.
 
 ## Attribution and citation
 

@@ -40,7 +40,7 @@
       <section class="prose" aria-labelledby="requirements">
         <h2 id="requirements">1. Check prerequisites</h2>
         <ul>
-          <li>Node.js 22.12 or newer in the Node 22 release line.</li>
+          <li>Node.js 22.x, as declared by <code>package.json</code> and used by CI. The lockfile's transitive <code>commander@15.1.0</code> dependency (via <code>katex</code>) declares Node.js <code>&gt;=22.12.0</code>; using 22.12+ satisfies that dependency's engine declaration.</li>
           <li>npm and network access to the package registry.</li>
           <li>A clone of the <a href="https://github.com/aartisr/pcss-robotics">PCSS II Robotics repository</a>.</li>
         </ul>
@@ -62,7 +62,7 @@ npm run build</code></pre>
           <li><code>npm test</code> runs the repository test runner.</li>
           <li><code>npm run build</code> builds the Vite site, generates discovery pages, and verifies Vercel output.</li>
         </ul>
-        <p>To inspect the production build locally, run <code>npm run preview</code> after the build completes.</p>
+        <p>To preview the built frontend, run <code>npm run preview</code> after the build completes. This serves static output; it does not start the local API or WebSocket server. Use <code>npm run dev</code> when those endpoints are needed.</p>
 
         <h2 id="where-to-edit">4. Find the right source</h2>
         <ul>
@@ -78,7 +78,7 @@ npm run build</code></pre>
         <table>
           <thead><tr><th>Symptom</th><th>What to check</th></tr></thead>
           <tbody>
-            <tr><td>Dependencies fail to install</td><td>Confirm Node is 22.12+ in the Node 22 line, then retry <code>npm ci</code> with access to the public npm registry.</td></tr>
+            <tr><td>Dependencies fail to install</td><td>Confirm you are using Node.js 22.x, then retry <code>npm ci</code> with access to the public npm registry. Node.js 22.12+ also satisfies the locked <code>commander@15.1.0</code> dependency's engine declaration.</td></tr>
             <tr><td>The site is not at port 3010</td><td>Check whether another process is already using the port. Set <code>PORT</code> to a free port and use that URL.</td></tr>
             <tr><td>Type checking fails</td><td>Run <code>npm run lint</code> and fix the reported TypeScript errors before building.</td></tr>
             <tr><td>Team or editor sign-in is unavailable</td><td>Configure a local broker client and server-side OIDC environment as described in the <a href="https://github.com/aartisr/pcss-robotics/blob/main/docs/OIDC_AUTH.md">authentication guide</a>.</td></tr>
@@ -91,7 +91,7 @@ npm run build</code></pre>
     <footer class="site-footer"><div class="shell">
       <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
       <p>Need the broader project map? Return to the <a href="./">guide home</a> or open the <a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">repository README</a>.</p>
-      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a></nav>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Primary website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a></nav>
     </div></footer>
   </body>
 </html>

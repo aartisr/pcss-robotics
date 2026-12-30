@@ -10,16 +10,18 @@ const endpoint = 'https://api.indexnow.org/indexnow';
 const keyPattern = /^[A-Za-z0-9-]{8,128}$/;
 
 function usage() {
-  console.log(`Usage: npm run indexnow -- [--dry-run] [--sitemap PATH] [--key KEY] [--key-file PATH] [--key-location URL] [--batch-size N] [--skip-key-verification]
+  console.log(`Usage: npm run indexnow -- [--dry-run] [--sitemap PATH] [--url URL ...] [--key KEY] [--key-file PATH] [--key-location URL] [--batch-size N] [--skip-key-verification]
        npm run indexnow -- --init-key
 
-Reads page URLs from public/sitemap.xml by default and submits them to IndexNow.
+Reads page URLs from public/sitemap.xml by default, or accepts one or more direct --url options.
+All URLs in a submission must belong to the same host.
 The key file must be deployed at https://<site-host>/<key>.txt first.
 
 Options:
   --init-key       Generate a key file in public/ (does not submit)
   --dry-run        List URLs and batches without network requests
   --sitemap PATH   Use a different local XML sitemap
+  --url URL        Add a page URL directly; repeat to submit multiple URLs
   --key KEY        Use this key instead of auto-detecting a key file
   --key-file PATH  Read the key from a local file outside public/
   --key-location URL  Live HTTPS URL of the key file (for a subpath site)
@@ -29,17 +31,21 @@ Options:
 }
 
 function optionsFrom(argv) {
-  const options = { sitemap: join(publicDir, 'sitemap.xml'), batchSize: 1000 };
+  const options = { sitemap: join(publicDir, 'sitemap.xml'), sitemapProvided: false, urls: [], batchSize: 1000 };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--skip-key-verification') options.skipKeyVerification = true;
     else if (arg === '--init-key') options.initKey = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
-    else if (arg === '--sitemap' || arg === '--key' || arg === '--key-file' || arg === '--key-location' || arg === '--batch-size') {
+    else if (arg === '--sitemap' || arg === '--url' || arg === '--key' || arg === '--key-file' || arg === '--key-location' || arg === '--batch-size') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${arg}`);
-      if (arg === '--sitemap') options.sitemap = resolve(value);
+      if (arg === '--sitemap') {
+        options.sitemap = resolve(value);
+        options.sitemapProvided = true;
+      }
+      if (arg === '--url') options.urls.push(value);
       if (arg === '--key') options.key = value;
       if (arg === '--key-file') options.keyFile = resolve(value);
       if (arg === '--key-location') options.keyLocation = value;
@@ -64,6 +70,31 @@ function decodeXmlText(text) {
   });
 }
 
+function validatedUrls(rawUrls, source) {
+  let host;
+  let origin;
+  const unique = new Set();
+  for (const raw of rawUrls) {
+    let url;
+    try {
+      url = new URL(raw);
+    } catch {
+      throw new Error(`Invalid ${source} URL: ${raw}`);
+    }
+    if (url.protocol !== 'https:' || url.username || url.password || url.hash) {
+      throw new Error(`Invalid ${source} URL: ${raw}`);
+    }
+    if (host !== undefined && url.host !== host) {
+      throw new Error(`Off-host ${source} URL: ${raw}`);
+    }
+    host = url.host;
+    origin = url.origin;
+    unique.add(url.href);
+  }
+  if (!unique.size) throw new Error(`No ${source} URLs provided.`);
+  return { host, origin, urls: [...unique] };
+}
+
 function urlsFromSitemap(path) {
   if (!existsSync(path)) throw new Error(`Sitemap not found: ${path}`);
   const xml = readFileSync(path, 'utf8');
@@ -73,19 +104,19 @@ function urlsFromSitemap(path) {
   const urls = [...xml.matchAll(/<url>\s*<loc>([\s\S]*?)<\/loc>/gi)]
     .map((match) => decodeXmlText(match[1].trim()));
   if (urls.length === 0) throw new Error(`No <url><loc> entries found in ${path}`);
+  return validatedUrls(urls, 'sitemap');
+}
 
-  const first = new URL(urls[0]);
-  if (first.protocol !== 'https:') throw new Error('Sitemap page URLs must use HTTPS.');
-  const host = first.host;
-  const unique = new Set();
-  for (const raw of urls) {
-    const url = new URL(raw);
-    if (url.protocol !== 'https:' || url.host !== host || url.username || url.password || url.hash) {
-      throw new Error(`Invalid or off-host sitemap URL: ${raw}`);
-    }
-    unique.add(url.href);
+function submissionUrls(options) {
+  const sources = [];
+  if (options.urls.length) sources.push(validatedUrls(options.urls, 'direct'));
+  if (!options.urls.length || options.sitemapProvided) sources.push(urlsFromSitemap(options.sitemap));
+
+  const { host, origin } = sources[0];
+  if (sources.some((source) => source.host !== host)) {
+    throw new Error('All URLs in one IndexNow submission must use the same host; submit each host separately.');
   }
-  return { host, origin: first.origin, urls: [...unique] };
+  return { host, origin, urls: [...new Set(sources.flatMap((source) => source.urls))] };
 }
 
 function keysInPublic() {
@@ -184,7 +215,7 @@ async function main() {
   if (options.help) return usage();
   if (options.initKey) return initKey();
 
-  const { host, origin, urls } = urlsFromSitemap(options.sitemap);
+  const { host, origin, urls } = submissionUrls(options);
   const batches = [];
   for (let i = 0; i < urls.length; i += options.batchSize) {
     batches.push(urls.slice(i, i + options.batchSize));

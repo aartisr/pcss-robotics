@@ -54,7 +54,13 @@
 npm run indexnow -- --sitemap dist/sitemap.xml --dry-run</code></pre>
         <p>After the website and its key file are deployed, submit the same sitemap:</p>
         <pre><code>npm run indexnow -- --sitemap dist/sitemap.xml</code></pre>
+        <p>To submit selected pages instead, repeat <code>--url</code> once per HTTPS page URL. Direct URLs can be combined with an explicit sitemap, but one invocation must contain URLs from one host only:</p>
+        <pre><code>npm run indexnow -- \
+  --url https://www.pcssiirobotics.org/credits/ \
+  --url https://www.pcssiirobotics.org/arcade/ \
+  --dry-run</code></pre>
         <p>The script validates that sitemap URLs share one HTTPS host, deduplicates entries, checks the public key file, batches requests, and retries transient failures. It expects HTTP 200 or 202 to count as accepted; acceptance does not guarantee indexing.</p>
+        <p>During the repository review on 2026-12-30, the available environment could not resolve the primary hostname, so its live sitemap/key and submission receipt were not independently verified. Check DNS and deployment before relying on a primary-host submission; see the <a href="deployment.html">deployment guide</a>.</p>
         <p>If the primary key file has not been created, run <code>npm run indexnow -- --init-key</code>, commit the generated public key file, and deploy it before submitting. Read all options with <code>npm run indexnow -- --help</code>.</p>
 
         <h2 id="pages-indexnow">Submit the GitHub Pages guide</h2>
@@ -79,7 +85,7 @@ npm run indexnow -- --sitemap dist/sitemap.xml --dry-run</code></pre>
     <footer class="site-footer"><div class="shell">
       <p>Site author: <a href="https://ai-aarti.com" rel="author">Aarti S Ravikumar</a>.</p>
       <p>Need to publish first? Read <a href="deployment.html">deployment</a>. Need the route source? Read <a href="architecture.html">architecture</a>.</p>
-      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Live website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
+      <nav class="footer-links" aria-label="Related destinations"><a href="https://www.pcssiirobotics.org/">Primary website</a><a href="https://github.com/aartisr/pcss-robotics">Repository</a><a href="https://github.com/aartisr/pcss-robotics/wiki">GitHub wiki</a><a href="https://github.com/aartisr/pcss-robotics/blob/main/README.md">Repository README</a></nav>
     </div></footer>
   </body>
 </html>

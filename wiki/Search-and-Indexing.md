@@ -34,6 +34,15 @@ npm run indexnow -- --sitemap dist/sitemap.xml
 
 The script validates that sitemap URLs are HTTPS and share a host, removes duplicate URLs, checks the public key file, batches requests, and retries transient network/rate-limit/server failures. IndexNow's HTTP 200 or 202 acceptance does not guarantee indexing.
 
+For selected pages, the script also accepts repeatable `--url` options. All URLs in an invocation must share a host; use that host's matching key file and key location. Preview before submitting:
+
+```sh
+npm run indexnow -- \
+  --url https://www.pcssiirobotics.org/credits/ \
+  --url https://www.pcssiirobotics.org/arcade/ \
+  --dry-run
+```
+
 If no primary-site key file exists, create one with `npm run indexnow -- --init-key`, commit it, and deploy it before submission. Run `npm run indexnow -- --help` for all options. `--skip-key-verification` is only a workaround for a blocked live-key fetch; local file and host/scope checks still apply.
 
 ## Submit the companion guide separately
@@ -49,6 +58,8 @@ npm run indexnow -- \
 
 The Pages key location is scoped to `/pcss-robotics/` and must cover every URL in the Pages sitemap. See the [official IndexNow documentation](https://www.indexnow.org/documentation) for protocol details.
 
+The primary host `www.pcssiirobotics.org` did not resolve from the available environment during the repository review on 2026-12-30. Its live sitemap, key, and submission receipt could not be independently verified; check DNS and deployment before relying on a primary-host submission.
+
 ## Good search hygiene
 
 - Keep page titles, summaries, canonical URLs, and visible page content consistent.
@@ -56,6 +67,6 @@ The Pages key location is scoped to `/pcss-robotics/` and must cover every URL i
 - Submit after meaningful content/route changes, not repeatedly for unchanged pages.
 - Treat `llms.txt` as optional orientation, not as a substitute for useful HTML or search engine requirements.
 
-**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository search guide](https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md) · [Live website](https://www.pcssiirobotics.org/)
+**Back links:** [[Home]] · [GitHub Pages guide](https://aartisr.github.io/pcss-robotics/) · [Repository search guide](https://github.com/aartisr/pcss-robotics/blob/main/SEARCH_AND_INDEXING.md) · [Primary website](https://www.pcssiirobotics.org/)
 
 **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)

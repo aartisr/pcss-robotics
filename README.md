@@ -2,7 +2,7 @@
 
 The website for the Pioneer Charter School of Science II Robotics team in Saugus, Massachusetts. Explore the team's robotics learning resources, engineering topics, simulator, arcade, outreach, sponsors, and members area.
 
-- **Website:** [pcssiirobotics.org](https://www.pcssiirobotics.org/)
+- **Configured primary website URL:** [pcssiirobotics.org](https://www.pcssiirobotics.org/)
 - **Repository:** [aartisr/pcss-robotics](https://github.com/aartisr/pcss-robotics)
 - **Site author:** [Aarti S Ravikumar](https://ai-aarti.com)
 - **Stack:** React, TypeScript, Vite, Tailwind CSS, and Puck
@@ -11,7 +11,7 @@ The website for the Pioneer Charter School of Science II Robotics team in Saugus
 
 ### Requirements
 
-- Node.js **22.12 or newer in the Node 22 release line**
+- Node.js **22.x**, as declared by `package.json` and used by CI. The lockfile's transitive `commander@15.1.0` dependency (via `katex`) declares Node.js `>=22.12.0`; using 22.12+ satisfies that dependency's engine declaration.
 - npm
 
 ### Install and run
@@ -23,7 +23,7 @@ npm run dev
 
 Open [http://localhost:3010](http://localhost:3010). The development server runs the site and its local API/WebSocket endpoints together. Set `PORT` to use a different port.
 
-Most public pages work without signing in. The Team area and page editor require the central PCSS Clubs authentication broker; to test those flows locally, follow [OIDC authentication setup](docs/OIDC_AUTH.md).
+Most public pages work without signing in. Team access and page editing require OIDC authentication. Broker mode uses the central PCSS Clubs broker; the server also supports direct OIDC providers. To test protected flows locally, follow [OIDC authentication setup](docs/OIDC_AUTH.md).
 
 ### Verify changes
 
@@ -35,11 +35,13 @@ npm test
 npm run build
 ```
 
-`lint` runs the TypeScript check, `test` runs the project's tests, and `build` creates the production site in `dist/` and verifies the generated Vercel output. To serve that build locally, run:
+`lint` runs the TypeScript check, `test` runs the project's tests, and `build` creates the Vite output in `dist/`, generates discovery pages, and verifies the generated Vercel output. To preview that static build locally, run:
 
 ```sh
 npm run preview
 ```
+
+`npm run preview` serves the built frontend only; it does not start the local API or WebSocket server. Use `npm run dev` when those local endpoints are needed.
 
 ## What’s here
 
@@ -86,11 +88,11 @@ See the [page editor guide](docs/PAGE_EDITOR.md) for publishing setup, and [edit
 
 Treat `VITE_` variables as public: their values are included in browser code. Never put credentials or secrets in them. Keep OIDC secrets and GitHub tokens in server-side environment configuration.
 
-Roster edits, apparel notes, and team planning records are stored in the current browser's local storage; they are not submitted to a shared backend.
+Some interactive Team data, such as mentor, competition, and proposal lists, is stored in the current browser's local storage and is not shared with other visitors. The published Team roster is page-template content; approved editors change it through Puck publishing.
 
 ## Deploy
 
-The production site is built and hosted on Vercel. The project expects the repository root as the Vercel root directory, runs `npm ci` and `npm run build`, and serves `dist/`. Authentication API routes are in [`api/`](api/); the local WebSocket server in [`server.ts`](server.ts) is not deployed as part of the static site build.
+This repository contains Vercel configuration for a deployment from the repository root: it runs `npm ci` and `npm run build`, serves `dist/`, and exposes the `api/` handlers as Vercel functions. That configuration does not prove the external Vercel project, domain DNS, or latest deployment is active. The local WebSocket server in [`server.ts`](server.ts) is not deployed as a persistent service by this build; see [Deployment](DEPLOYMENT.md) for the latest verification boundary.
 
 Before deploying, run the checks above and configure production authentication values. Add `VITE_ARENA_WS_URL` only when a multiplayer WebSocket service is available. See the [deployment guide](DEPLOYMENT.md) for Vercel settings and optional analytics, and [authentication setup](docs/OIDC_AUTH.md) for broker registration and production access.
 
@@ -124,7 +126,7 @@ For a custom page, colocate its view and data under `src/features/<feature>/`, e
 - [Editor architecture](docs/EDITOR_ARCHITECTURE.md)
 - [Page content guide](docs/page-content-guide.md)
 - [GitHub Pages project guide](https://aartisr.github.io/pcss-robotics/)
-- [Published GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki)
+- [GitHub wiki](https://github.com/aartisr/pcss-robotics/wiki) (published separately; it can lag behind `wiki/`)
 - [GitHub wiki source pages](wiki/)
 
 ## Authorship and AI acknowledgment

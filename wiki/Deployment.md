@@ -21,7 +21,9 @@ npm test
 npm run build
 ```
 
-The Vercel project should use the repository root. `vercel.json` selects Vite, `npm run build`, and `dist/`. The build also generates static discovery pages and verifies the Vercel output. Use Node.js 22.12 or newer in the Node 22 release line.
+The Vercel project should use the repository root. `vercel.json` selects Vite, `npm run build`, and `dist/`. The build also generates static discovery pages and verifies the Vercel output. Use Node.js 22.x, as declared by `package.json` and used by CI. The lockfile's transitive `commander@15.1.0` dependency (via `katex`) declares Node.js `>=22.12.0`; using 22.12+ satisfies that dependency's engine declaration.
+
+The repository configures `www.pcssiirobotics.org` as the canonical host, but it cannot prove the external Vercel project or DNS is active. During the review on 2026-12-30, the hostname did not resolve from the available environment; this is not proof of a global outage. Verify DNS and deployment before describing the URL as reachable.
 
 Configure production authentication in Vercel's server-side environment. If the deployed Puck editor must publish templates, configure `GITHUB_CONTENT_TOKEN` and `GITHUB_CONTENT_REPO`; optionally set `GITHUB_CONTENT_BRANCH` (default `main`). Never expose server credentials through `VITE_` variables. See the [deployment guide](https://github.com/aartisr/pcss-robotics/blob/main/DEPLOYMENT.md), [[Authentication]], and [[Page Editor]] for exact setup.
 
@@ -56,8 +58,8 @@ The script derives the wiki remote from `origin`, copies the local `wiki/*.md` f
 ## Post-publish checklist
 
 - Confirm the deployment workflow completed successfully.
-- Open the live site or guide, not just the build preview.
-- Check that internal links, breadcrumbs, and back links return to the guide home, repository, wiki, and live site.
+- Open the deployed site URL or guide, not just the build preview.
+- Check that internal links, breadcrumbs, and back links return to the guide home, repository, wiki, and configured primary site URL.
 - For route changes, verify canonical metadata and sitemap output; see [[Search and Indexing]].
 - For editor changes, verify that authorization remains server-side and that saves target the expected environment.
 

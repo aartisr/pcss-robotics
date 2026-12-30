@@ -59,18 +59,18 @@ export const SECTION_METADATA: Record<NavSection, SectionMetadata> = {
   sponsors: {
     path: '/sponsors/',
     title: 'Support PCSS II Robotics | Sponsorship Information',
-    description: 'Sponsor PCSS II Robotics through equipment, student event support, or mentorship. Learn about the club’s nonprofit status and request current tax documents from the school.',
+    description: 'Learn how to support PCSS II Robotics through equipment, student event support, or mentorship. Confirm current financial and tax details with the school before contributing.',
     heading: 'Support PCSS II Robotics',
-    summary: 'Explore practical ways to sponsor student robotics at Pioneer Charter School of Science II. The club has identified as a 501(c)(3) nonprofit; request current legal and tax documentation from the school before contributing.',
-    highlights: ['Student engineering equipment', 'Events and mentorship', '501(c)(3) nonprofit documentation']
+    summary: 'Explore practical ways to support student robotics at Pioneer Charter School of Science II. This repository does not independently verify the receiving entity, tax status, or contribution terms; confirm current details with the school before contributing.',
+    highlights: ['Student engineering equipment', 'Events and mentorship', 'Confirm financial details with the school']
   },
   outreach: {
     path: '/outreach/',
     title: 'Student Jams & Event History | PCSS II Robotics',
-    description: 'Explore Hack Club Haven, Circuit 2026 history, and a game programming starting point with PAT.',
+    description: 'Explore the Hack Club Haven and Circuit 2026 event listings published here, and find a game programming starting point with PAT. Verify current details with organizers.',
     heading: 'Student-led jams and event history',
-    summary: 'Explore Hack Club Haven information, review the history of Circuit 2026, and find a game programming starting point with PAT. Check organizer links for current event details.',
-    highlights: ['Hack Club Haven game jam for teens', 'Learn game programming with PAT', 'Circuit 2026 event history']
+    summary: 'Review the event information published by PCSS II Robotics, including its Hack Club Haven and Circuit 2026 listings, and find a game programming starting point with PAT. The repository does not independently verify attendance or outcomes; confirm current details with organizers.',
+    highlights: ['Hack Club Haven event listing', 'Learn game programming with PAT', 'Circuit 2026 listing']
   },
   arcade: {
     path: '/arcade/',

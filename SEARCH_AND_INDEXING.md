@@ -12,6 +12,8 @@ Search metadata, canonical URLs, structured data, and discovery output should be
 
 Build the site and deploy it, including its public key file, before submitting URLs. Use the generated sitemap so the submission matches the current route metadata. Preview the URLs without network requests:
 
+**Availability check:** During this documentation review on 2026-12-30, the available environment could not resolve `www.pcssiirobotics.org`. The live primary sitemap/key and IndexNow receipt could therefore not be independently verified here. Check DNS, deployment, and key reachability before relying on a primary-host submission.
+
 ```sh
 npm run build
 npm run indexnow -- --sitemap dist/sitemap.xml --dry-run
@@ -23,7 +25,16 @@ Submit the URLs after the pages and key file are live:
 npm run indexnow -- --sitemap dist/sitemap.xml
 ```
 
-The script reads `public/sitemap.xml` by default. It checks the key file is reachable on the sitemap host, deduplicates URLs, and submits them in batches. It accepts IndexNow HTTP 200 or 202 responses and retries transient network, rate-limit, and server failures. Acceptance does not guarantee indexing. Submit after publishing changed pages rather than repeatedly submitting unchanged URLs.
+The script reads `public/sitemap.xml` by default. For selected pages, pass `--url` once per page; direct URLs can also be combined with an explicit `--sitemap`:
+
+```sh
+npm run indexnow -- \
+  --url https://www.pcssiirobotics.org/credits/ \
+  --url https://www.pcssiirobotics.org/arcade/ \
+  --dry-run
+```
+
+All URLs in one invocation must belong to the same host. The script checks the key file is reachable on that host, deduplicates URLs, and submits them in batches. It accepts IndexNow HTTP 200 or 202 responses and retries transient network, rate-limit, and server failures. Acceptance does not guarantee indexing. Submit after publishing changed pages rather than repeatedly submitting unchanged URLs.
 
 If there is no primary-site key file yet, create one with `npm run indexnow -- --init-key`, commit it, and deploy it before submitting. Use `npm run indexnow -- --help` for all options. `--skip-key-verification` is available only when the live-key check is blocked by a network proxy; the submitted sitemap and key location must still satisfy the script's host and path checks.
 
